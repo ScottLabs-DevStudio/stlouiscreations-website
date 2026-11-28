@@ -1,4 +1,5 @@
 import type { CartItem } from "@/lib/cart-context";
+import { clampCheckoutQuantity } from "@/lib/checkout-quantity";
 import type { CheckoutLineItem } from "@/lib/checkout-validation";
 
 export type CheckoutClientResult =
@@ -16,7 +17,7 @@ export function buildCheckoutPayload(items: CartItem[]): CheckoutLineItem[] {
     )
     .map((item) => ({
       stripePriceId: item.product.stripePriceId.trim(),
-      quantity: item.quantity,
+      quantity: clampCheckoutQuantity(item.quantity),
     }));
 }
 

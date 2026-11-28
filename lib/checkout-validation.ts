@@ -1,3 +1,8 @@
+import {
+  CHECKOUT_MAX_QUANTITY,
+  isCheckoutQuantityAllowed,
+} from "@/lib/checkout-quantity";
+
 export interface CheckoutLineItem {
   stripePriceId: string;
   quantity: number;
@@ -7,15 +12,8 @@ export type CheckoutValidationResult =
   | { ok: true; items: CheckoutLineItem[] }
   | { ok: false; message: string };
 
-const MAX_QUANTITY = 25;
-
 function isPositiveInt(value: unknown): value is number {
-  return (
-    typeof value === "number" &&
-    Number.isInteger(value) &&
-    value >= 1 &&
-    value <= MAX_QUANTITY
-  );
+  return typeof value === "number" && isCheckoutQuantityAllowed(value);
 }
 
 function isStripePriceId(value: unknown): value is string {
@@ -60,7 +58,7 @@ export function validateCheckoutItems(
     if (!isPositiveInt(quantity)) {
       return {
         ok: false,
-        message: `Item ${index + 1} quantity must be an integer from 1 to ${MAX_QUANTITY}.`,
+        message: `Item ${index + 1} quantity must be an integer from 1 to ${CHECKOUT_MAX_QUANTITY}.`,
       };
     }
 

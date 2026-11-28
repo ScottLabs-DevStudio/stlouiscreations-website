@@ -1,6 +1,7 @@
 "use client";
 
 import { useCart, type CartItem as CartItemType } from "@/lib/cart-context";
+import { CHECKOUT_MAX_QUANTITY } from "@/lib/checkout-quantity";
 import { formatPrice } from "@/lib/utils";
 
 interface CartItemProps {
@@ -9,6 +10,7 @@ interface CartItemProps {
 
 export default function CartItem({ item }: CartItemProps) {
   const { updateQty, removeItem } = useCart();
+  const atMaxQuantity = item.quantity >= CHECKOUT_MAX_QUANTITY;
 
   return (
     <div className="flex gap-4">
@@ -40,8 +42,10 @@ export default function CartItem({ item }: CartItemProps) {
               {item.quantity}
             </span>
             <button
+              type="button"
               onClick={() => updateQty(item.product.slug, item.quantity + 1)}
-              className="w-7 h-7 flex items-center justify-center text-muted hover:text-text transition-colors text-sm"
+              disabled={atMaxQuantity}
+              className="w-7 h-7 flex items-center justify-center text-muted hover:text-text transition-colors text-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-muted"
               aria-label="Increase quantity"
             >
               +
