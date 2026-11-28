@@ -1,5 +1,13 @@
 import { polarCamelProducts } from "./polar-camel-products";
 
+/**
+ * Stripe Price IDs in this catalog (and holiday config) are the single source of
+ * truth for checkout line items. Values below are pending replacement with Price
+ * IDs from the St. Louis Creations Stripe account (current IDs may be inactive
+ * or tied to another account). Do not duplicate price_ IDs in checkout or webhook
+ * handlers — import from catalog data instead.
+ */
+
 export interface Product {
   slug: string;
   name: string;

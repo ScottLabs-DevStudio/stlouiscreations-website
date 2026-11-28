@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/lib/utils";
 import CartItem from "./CartItem";
+import CheckoutButton from "./CheckoutButton";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -86,13 +87,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   <p className="text-muted text-xs">
                     Shipping calculated at checkout
                   </p>
-                  <Link
-                    href="/api/checkout"
-                    onClick={onClose}
-                    className="block w-full text-center px-8 py-4 bg-primary text-white font-display text-xs uppercase tracking-wider font-bold hover:shadow-glow transition-shadow duration-300"
-                  >
-                    Checkout
-                  </Link>
+                  <CheckoutButton onNavigate={onClose} />
                 </div>
               )}
             </div>

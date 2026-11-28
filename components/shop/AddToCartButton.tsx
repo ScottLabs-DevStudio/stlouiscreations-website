@@ -21,7 +21,13 @@ export default function AddToCartButton({
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
 
-  if (product.purchaseMode === "quote") {
+  const checkoutReady =
+    product.purchaseMode !== "quote" &&
+    typeof product.stripePriceId === "string" &&
+    product.stripePriceId.trim().length > 0;
+
+  if (!checkoutReady) {
+    if (product.purchaseMode === "quote") {
     return (
       <Link
         href={`/contact?product=${encodeURIComponent(product.slug)}`}
@@ -35,6 +41,9 @@ export default function AddToCartButton({
         Request Quote
       </Link>
     );
+    }
+
+    return null;
   }
 
   const handleClick = () => {

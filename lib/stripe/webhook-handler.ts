@@ -1,0 +1,189 @@
+import type Stripe from "stripe";
+import type { GraphMailMessage } from "@/lib/microsoft-graph-mail";
+import { sendGraphMail, type GraphMailConfig } from "@/lib/microsoft-graph-mail";
+import { claimProcessedCheckoutSession } from "@/lib/stripe/processed-events";
+
+export const ORDER_NOTICE_TO = "contact@stlouiscreations.com";
+
+export type WebhookHandlerDeps = {
+  stripe: Stripe;
+  webhookSecret: string;
+  graphConfig?: GraphMailConfig;
+  deliverMail?: (message: GraphMailMessage) => Promise<void>;
+  claimSession?: (sessionId: string) => Promise<boolean>;
+  logOrder?: (payload: Record<string, unknown>) => void;
+};
+
+export type WebhookHandlerResult =
+  | { status: 200; body: { received: true } }
+  | { status: 400; body: { error: string } }
+  | { status: 500; body: { error: string } };
+
+function escapeHtml(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+type CheckoutShippingDetails = {
+  name?: string | null;
+  address?: {
+    line1?: string | null;
+    line2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postal_code?: string | null;
+    country?: string | null;
+  } | null;
+};
+
+function formatShippingAddress(
+  shipping: CheckoutShippingDetails | null | undefined,
+) {
+  if (!shipping?.address) {
+    return "Not provided";
+  }
+
+  const { line1, line2, city, state, postal_code, country } = shipping.address;
+  return [
+    shipping.name ?? undefined,
+    line1,
+    line2,
+    [city, state, postal_code].filter(Boolean).join(", "),
+    country,
+  ]
+    .filter(Boolean)
+    .join("<br />");
+}
+
+function buildOrderNoticeHtml(session: Stripe.Checkout.Session) {
+  const customerName = session.customer_details?.name ?? "Not provided";
+  const customerEmail = session.customer_details?.email ?? "Not provided";
+  const sessionWithShipping = session as Stripe.Checkout.Session & {
+    shipping_details?: CheckoutShippingDetails | null;
+    collected_information?: {
+      shipping_details?: CheckoutShippingDetails | null;
+    } | null;
+  };
+  const shipping = formatShippingAddress(
+    sessionWithShipping.shipping_details ??
+      sessionWithShipping.collected_information?.shipping_details ??
+      undefined,
+  );
+
+  const lineItems = session.line_items?.data ?? [];
+  const itemsHtml = lineItems
+    .map((line) => {
+      const description = line.description ?? line.price?.nickname ?? "Item";
+      const qty = line.quantity ?? 1;
+      return `<li>${escapeHtml(description)} × ${qty}</li>`;
+    })
+    .join("");
+
+  return `
+    <h2>New paid Stripe checkout</h2>
+    <p><strong>Session:</strong> ${escapeHtml(session.id)}</p>
+    <p><strong>Customer:</strong> ${escapeHtml(customerName)}</p>
+    <p><strong>Email:</strong> ${escapeHtml(customerEmail)}</p>
+    <p><strong>Shipping:</strong><br />${shipping}</p>
+    <p><strong>Total:</strong> ${((session.amount_total ?? 0) / 100).toFixed(2)} ${(session.currency ?? "usd").toUpperCase()}</p>
+    <ul>${itemsHtml || "<li>No line items expanded</li>"}</ul>
+  `.trim();
+}
+
+async function handleCheckoutSessionCompleted(
+  session: Stripe.Checkout.Session,
+  deps: WebhookHandlerDeps,
+): Promise<WebhookHandlerResult> {
+  if (session.payment_status !== "paid") {
+    return { status: 200, body: { received: true } };
+  }
+
+  const claimed = await (deps.claimSession ?? claimProcessedCheckoutSession)(
+    session.id,
+  );
+  if (!claimed) {
+    return { status: 200, body: { received: true } };
+  }
+
+  const expanded = await deps.stripe.checkout.sessions.retrieve(session.id, {
+    expand: ["line_items"],
+  });
+
+  const lineItemCount = expanded.line_items?.data?.length ?? 0;
+  (deps.logOrder ?? console.log).call(console, {
+    event: "stripe_checkout_paid",
+    sessionId: expanded.id,
+    amountTotal: expanded.amount_total,
+    currency: expanded.currency,
+    lineItemCount,
+  });
+
+  const customerEmail = expanded.customer_details?.email ?? "noreply@stlouiscreations.com";
+
+  const message: GraphMailMessage = {
+    to: ORDER_NOTICE_TO,
+    replyTo: customerEmail,
+    subject: `Paid order: Stripe session ${expanded.id}`,
+    html: buildOrderNoticeHtml(expanded),
+  };
+
+  try {
+    const deliver =
+      deps.deliverMail ??
+      (async (mail: GraphMailMessage) => {
+        await sendGraphMail(mail, {
+          tenantId: deps.graphConfig?.tenantId ?? process.env.MS_TENANT_ID,
+          clientId: deps.graphConfig?.clientId ?? process.env.MS_CLIENT_ID,
+          clientSecret:
+            deps.graphConfig?.clientSecret ?? process.env.MS_CLIENT_SECRET,
+          fromEmail: deps.graphConfig?.fromEmail ?? process.env.MS_FROM_EMAIL,
+        });
+      });
+
+    await deliver(message);
+  } catch (error) {
+    console.error("Stripe webhook order notice failed", error);
+    return {
+      status: 500,
+      body: { error: "Failed to send order notice." },
+    };
+  }
+
+  return { status: 200, body: { received: true } };
+}
+
+/** Verifies and dispatches a Stripe webhook payload. */
+export async function handleStripeWebhookRequest(
+  rawBody: string,
+  signatureHeader: string | null,
+  deps: WebhookHandlerDeps,
+): Promise<WebhookHandlerResult> {
+  if (!signatureHeader) {
+    return { status: 400, body: { error: "Missing Stripe signature." } };
+  }
+
+  if (!deps.webhookSecret.trim()) {
+    return { status: 500, body: { error: "Webhook secret is not configured." } };
+  }
+
+  let event: Stripe.Event;
+  try {
+    event = deps.stripe.webhooks.constructEvent(
+      rawBody,
+      signatureHeader,
+      deps.webhookSecret,
+    );
+  } catch {
+    return { status: 400, body: { error: "Invalid Stripe signature." } };
+  }
+
+  if (event.type === "checkout.session.completed") {
+    const session = event.data.object as Stripe.Checkout.Session;
+    return handleCheckoutSessionCompleted(session, deps);
+  }
+
+  return { status: 200, body: { received: true } };
+}

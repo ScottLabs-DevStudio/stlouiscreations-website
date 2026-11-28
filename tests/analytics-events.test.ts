@@ -52,9 +52,10 @@ test("dispatches a browser analytics event with sanitized metadata", () => {
   });
 
   try {
-    (globalThis as typeof globalThis & { window?: EventTarget }).window = target;
+    (globalThis as typeof globalThis & { window?: EventTarget }).window =
+      target as Window & typeof globalThis;
     (globalThis as typeof globalThis & { CustomEvent?: typeof CustomEvent }).CustomEvent =
-      TestCustomEvent as typeof CustomEvent;
+      TestCustomEvent as unknown as typeof CustomEvent;
 
     assert.equal(
       trackAnalyticsEvent(ANALYTICS_EVENTS.quoteProductTypeSelect, {
@@ -70,7 +71,7 @@ test("dispatches a browser analytics event with sanitized metadata", () => {
       previousCustomEvent;
   }
 
-  assert.deepEqual(received?.detail, {
+  assert.deepEqual((received as CustomEvent | null)?.detail, {
     event: "quote_product_type_select",
     metadata: { productType: "Laser Cutting" },
   });
