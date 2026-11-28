@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { CHECKOUT_UNAVAILABLE_MESSAGE } from "@/lib/checkout/checkout-unavailable";
 
 export const CHECKOUT_ITEM_UNAVAILABLE_MESSAGE =
   "This item is temporarily unavailable for online checkout. Call or email us.";
@@ -45,6 +46,19 @@ function isUnavailablePriceError(
 
 /** Maps Stripe session-creation failures to safe API responses (no secrets in logs). */
 export function mapStripeCheckoutError(error: unknown): CheckoutStripeFailure {
+  if (error instanceof Stripe.errors.StripeAuthenticationError) {
+    return {
+      status: 503,
+      error: CHECKOUT_UNAVAILABLE_MESSAGE,
+      log: {
+        stripeType: error.type,
+        stripeCode: error.code,
+        stripeStatusCode: error.statusCode,
+        checkoutFailure: "stripe_auth",
+      },
+    };
+  }
+
   if (error instanceof Stripe.errors.StripeInvalidRequestError) {
     const log = stripeErrorLog(error);
 
@@ -64,13 +78,27 @@ export function mapStripeCheckoutError(error: unknown): CheckoutStripeFailure {
   }
 
   if (error instanceof Stripe.errors.StripeError) {
+    const statusCode = "statusCode" in error ? error.statusCode : undefined;
+    if (statusCode === 401 || statusCode === 403) {
+      return {
+        status: 503,
+        error: CHECKOUT_UNAVAILABLE_MESSAGE,
+        log: {
+          stripeType: error.type,
+          stripeCode: error.code,
+          stripeStatusCode: statusCode,
+          checkoutFailure: "stripe_auth",
+        },
+      };
+    }
+
     return {
       status: 500,
       error: CHECKOUT_GENERIC_FAILURE_MESSAGE,
       log: {
         stripeType: error.type,
         stripeCode: error.code,
-        stripeStatusCode: error.statusCode,
+        stripeStatusCode: statusCode,
         checkoutFailure: "stripe_error",
       },
     };

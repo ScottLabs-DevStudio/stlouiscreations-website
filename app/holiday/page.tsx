@@ -5,12 +5,13 @@ import FadeUpSection from "@/components/ui/FadeUpSection";
 import SectionLabel from "@/components/ui/SectionLabel";
 import GlowButton from "@/components/ui/GlowButton";
 import {
+  formatHolidayCutoffLine,
   HOLIDAY_COPY,
   HOLIDAY_CORPORATE_RULES,
   HOLIDAY_CORPORATE_TIERS,
-  HOLIDAY_CUTOFFS,
   HOLIDAY_FUNDRAISER_RULES,
   HOLIDAY_FUNDRAISER_TIERS,
+  HOLIDAY_PAGE_HERO,
 } from "@/lib/holiday-config";
 import {
   getHolidayCutoffStates,
@@ -36,11 +37,6 @@ export const metadata: Metadata = createPageMetadata({
   ],
 });
 
-function formatCutoffLine(key: keyof typeof HOLIDAY_CUTOFFS) {
-  const cutoff = HOLIDAY_CUTOFFS[key];
-  return `${cutoff.label}: ${cutoff.date} by ${cutoff.time} CT — ${cutoff.pickupOrShipNote}`;
-}
-
 export default function HolidayPage() {
   const cutoffStates = getHolidayCutoffStates();
   const shippedClosed = isCutoffClosed("shippedOrders");
@@ -50,11 +46,11 @@ export default function HolidayPage() {
     <div className="min-h-screen pt-32 pb-24 bg-background">
       <div className="max-w-7xl mx-auto px-6">
         <StampedPageHero
-          label="Holiday Push"
-          heading="Gifts, Fundraisers & Corporate Bundles"
+          label={HOLIDAY_PAGE_HERO.label}
+          heading={HOLIDAY_PAGE_HERO.heading}
           source="material-craft"
-          visualLabel="Nov 30 – Dec 13"
-          visualCaption="Shipped gifts, local pickup, wholesale ornaments, and logo bundles."
+          visualLabel={HOLIDAY_PAGE_HERO.visualLabel}
+          visualCaption={HOLIDAY_PAGE_HERO.visualCaption}
         >
           <p>{HOLIDAY_COPY.heroLead}</p>
           <p className="mt-4 text-muted">{HOLIDAY_COPY.heroSub}</p>
@@ -62,13 +58,16 @@ export default function HolidayPage() {
 
         <FadeUpSection className="mb-16">
           <SectionLabel>Ordering windows</SectionLabel>
+          <p className="mt-4 text-sm text-muted max-w-3xl">
+            {HOLIDAY_COPY.orderingBanner}
+          </p>
           <ul className="mt-4 space-y-3 text-sm text-muted">
             {cutoffStates.map((cutoff) => (
               <li
                 key={cutoff.key}
                 className={cutoff.closed ? "text-amber-400/90" : undefined}
               >
-                {formatCutoffLine(cutoff.key)}
+                {formatHolidayCutoffLine(cutoff.key)}
                 {cutoff.closed ? ` (${HOLIDAY_COPY.cutoffClosed})` : null}
               </li>
             ))}

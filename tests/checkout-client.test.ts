@@ -56,6 +56,20 @@ test("requestCheckoutSession redirects on success and surfaces API errors", asyn
     items: [{ stripePriceId: "price_live", quantity: 3 }],
   });
 
+  const unavailableFetch: typeof fetch = async () =>
+    new Response(
+      JSON.stringify({
+        error: "Checkout is temporarily unavailable. Please try again.",
+      }),
+      { status: 503 },
+    );
+
+  const unavailable = await requestCheckoutSession(items, unavailableFetch);
+  assert.equal(unavailable.ok, false);
+  if (!unavailable.ok) {
+    assert.match(unavailable.message, /temporarily unavailable/i);
+  }
+
   const badFetch: typeof fetch = async () =>
     new Response(JSON.stringify({ error: "Cart invalid" }), { status: 400 });
 

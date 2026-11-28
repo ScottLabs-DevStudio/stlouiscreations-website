@@ -31,7 +31,9 @@ export default function HolidayProductCard({
           </span>
         ) : null}
         <h3 className="font-display text-xl font-bold mt-2">{entry.name}</h3>
-        <p className="text-muted text-sm mt-3 leading-relaxed">{entry.summary}</p>
+        {entry.summary.trim().length > 0 ? (
+          <p className="text-muted text-sm mt-3 leading-relaxed">{entry.summary}</p>
+        ) : null}
         <p className="font-display text-2xl text-primary font-bold mt-4">
           {formatPrice(entry.priceCents)}
         </p>

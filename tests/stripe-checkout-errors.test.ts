@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import Stripe from "stripe";
 import { runCheckout } from "@/lib/checkout/run-checkout";
+import { CHECKOUT_UNAVAILABLE_MESSAGE } from "@/lib/checkout/checkout-unavailable";
 import {
   CHECKOUT_GENERIC_FAILURE_MESSAGE,
   CHECKOUT_ITEM_UNAVAILABLE_MESSAGE,
@@ -46,6 +47,18 @@ test("maps missing and inactive Stripe prices to the checkout unavailable messag
   );
   assert.equal(genericInvalid.status, 500);
   assert.equal(genericInvalid.error, CHECKOUT_GENERIC_FAILURE_MESSAGE);
+});
+
+test("maps Stripe authentication errors to checkout unavailable", () => {
+  const authError = new Stripe.errors.StripeAuthenticationError({
+    type: "invalid_request_error",
+    message: "Invalid API Key provided",
+    statusCode: 401,
+  } as Stripe.StripeRawError);
+
+  const mapped = mapStripeCheckoutError(authError);
+  assert.equal(mapped.status, 503);
+  assert.equal(mapped.error, CHECKOUT_UNAVAILABLE_MESSAGE);
 });
 
 test("maps generic Stripe API errors to the generic checkout failure message", () => {

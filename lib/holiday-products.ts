@@ -24,7 +24,8 @@ export const HOLIDAY_CATALOG: HolidayCatalogEntry[] = [
     enabled: false,
     purchaseMode: "preview",
     isNewSku: true,
-    summary: "Laser-engraved wood holiday ornament (new SKU — proof required).",
+    summary:
+      "A personalized wood ornament, new for the holidays. We make it in our Eureka studio. Tell us how you want it personalized when you order.",
   },
   {
     id: "holiday-cutting-board",
@@ -34,7 +35,8 @@ export const HOLIDAY_CATALOG: HolidayCatalogEntry[] = [
     purchaseMode: "cart",
     liveShopSlug: "stllc-slt075",
     isNewSku: false,
-    summary: "Live personalized cutting board (stllc-slt075).",
+    summary:
+      "This acacia and slate cutting board, 13¼″ × 7″, comes from our Eureka studio. It is acacia wood with a slate inset, and we engrave it.",
   },
   {
     id: "holiday-coaster-set-4",
@@ -44,7 +46,8 @@ export const HOLIDAY_CATALOG: HolidayCatalogEntry[] = [
     purchaseMode: "preview",
     liveShopSlug: "stllc-slt001",
     isNewSku: true,
-    summary: "Bundle of four personalized slate coasters (stllc-slt001 base).",
+    summary:
+      "A set of four slate coasters from our Eureka studio. Single coasters are also sold individually on the shop.",
   },
   {
     id: "holiday-3d-name-ornament",
@@ -53,7 +56,8 @@ export const HOLIDAY_CATALOG: HolidayCatalogEntry[] = [
     enabled: false,
     purchaseMode: "preview",
     isNewSku: true,
-    summary: "Custom 3D-printed name ornament (new SKU).",
+    summary:
+      "A 3D-printed name ornament, new for the holidays. We print this one in our Eureka studio. Share the name you want on it when you order.",
   },
   {
     id: "holiday-polar-tumbler-20oz",
@@ -65,7 +69,8 @@ export const HOLIDAY_CATALOG: HolidayCatalogEntry[] = [
       "polar-camel-ltm7201-stainless-steel-20oz-ringneck-tumbler-standard-lid",
     contactProduct: "holiday-polar-camel-20oz",
     isNewSku: false,
-    summary: "Live drinkware line — engraved tumbler via quote (no flat checkout price).",
+    summary:
+      "A 20oz Polar Camel tumbler with engraving, from our Eureka studio. Request a quote for personalization and holiday pricing.",
   },
   {
     id: "holiday-stl-tabletop",
@@ -74,7 +79,7 @@ export const HOLIDAY_CATALOG: HolidayCatalogEntry[] = [
     enabled: false,
     purchaseMode: "preview",
     isNewSku: true,
-    summary: "Original skyline-inspired tabletop decor (no licensed landmarks).",
+    summary: "",
   },
 ];
 
