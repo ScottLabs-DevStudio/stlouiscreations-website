@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
 import type { GraphMailMessage } from "@/lib/microsoft-graph-mail";
 import { sendGraphMail, type GraphMailConfig } from "@/lib/microsoft-graph-mail";
+import { listAllCheckoutSessionLineItems } from "@/lib/stripe/checkout-session-line-items";
 import {
   claimCheckoutSessionForProcessing,
   completeCheckoutSessionProcessing,
@@ -71,7 +72,10 @@ function formatShippingAddress(
     .join("<br />");
 }
 
-export function buildOrderNoticeHtml(session: Stripe.Checkout.Session) {
+export function buildOrderNoticeHtml(
+  session: Stripe.Checkout.Session,
+  lineItems: Stripe.LineItem[] = session.line_items?.data ?? [],
+) {
   const customerName = session.customer_details?.name ?? "Not provided";
   const customerEmail = session.customer_details?.email ?? "Not provided";
   const sessionWithShipping = session as Stripe.Checkout.Session & {
@@ -86,7 +90,6 @@ export function buildOrderNoticeHtml(session: Stripe.Checkout.Session) {
       undefined,
   );
 
-  const lineItems = session.line_items?.data ?? [];
   const itemsHtml = lineItems
     .map((line) => {
       const description = line.description ?? line.price?.nickname ?? "Item";
@@ -142,11 +145,12 @@ async function handleCheckoutSessionCompleted(
     };
   }
 
-  const expanded = await deps.stripe.checkout.sessions.retrieve(session.id, {
-    expand: ["line_items"],
-  });
-
-  const lineItemCount = expanded.line_items?.data?.length ?? 0;
+  const expanded = await deps.stripe.checkout.sessions.retrieve(session.id);
+  const lineItemData = await listAllCheckoutSessionLineItems(
+    deps.stripe,
+    session.id,
+  );
+  const lineItemCount = lineItemData.length;
   (deps.logOrder ?? console.log).call(console, {
     event: "stripe_checkout_paid",
     sessionId: expanded.id,
@@ -162,7 +166,7 @@ async function handleCheckoutSessionCompleted(
     to: ORDER_NOTICE_TO,
     replyTo: customerEmail,
     subject: `Paid order: Stripe session ${expanded.id}`,
-    html: buildOrderNoticeHtml(expanded),
+    html: buildOrderNoticeHtml(expanded, lineItemData),
   };
 
   const deliver =

@@ -48,6 +48,15 @@ export type CheckoutAllowlistDeps = {
   fetchDatabasePriceIds?: () => Promise<ReadonlySet<string>>;
 };
 
+let checkoutAllowlistTestDeps: CheckoutAllowlistDeps | undefined;
+
+/** @internal tests only */
+export function setCheckoutAllowlistTestDeps(
+  deps: CheckoutAllowlistDeps | undefined,
+) {
+  checkoutAllowlistTestDeps = deps;
+}
+
 function databaseConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL?.trim());
 }
@@ -81,7 +90,9 @@ export async function validateCheckoutAllowlist(
   items: CheckoutLineItem[],
   deps?: CheckoutAllowlistDeps,
 ): Promise<CheckoutAllowlistResult> {
-  const allowed = await getAllowedCheckoutStripePriceIds(deps);
+  const allowed = await getAllowedCheckoutStripePriceIds(
+    deps ?? checkoutAllowlistTestDeps,
+  );
 
   for (let index = 0; index < items.length; index += 1) {
     const item = items[index]!;

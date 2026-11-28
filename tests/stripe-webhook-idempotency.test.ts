@@ -55,7 +55,11 @@ test("mail failure releases claim so retry can notify once", async () => {
           amount_total: 1000,
           currency: "usd",
           customer_details: { email: "buyer@example.com", name: "Buyer" },
-          line_items: { data: [{ description: "Board", quantity: 1 }] },
+        }),
+        listLineItems: () => ({
+          async *[Symbol.asyncIterator]() {
+            yield { description: "Board", quantity: 1 } as Stripe.LineItem;
+          },
         }),
       },
     },
@@ -118,33 +122,23 @@ test("stale pending reclaim delivers exactly one order notice", async () => {
     const head = (strings[0] ?? "").toLowerCase();
     if (head.includes("insert into processed_stripe_events")) {
       const id = values[0] as string;
-      if (store.has(id)) return [];
-      store.set(id, {
-        stripe_session_id: id,
-        status: "pending",
-        updated_at: new Date(),
-      });
-      return [{ stripe_session_id: id }];
+      const existing = store.get(id);
+      if (!existing) {
+        store.set(id, {
+          stripe_session_id: id,
+          status: "pending",
+          updated_at: new Date(),
+        });
+        return [{ stripe_session_id: id, status: "pending" }];
+      }
+      if (existing.status === "done") return [];
+      existing.updated_at = new Date();
+      return [{ stripe_session_id: id, status: "pending" }];
     }
     if (head.includes("select status")) {
       const id = values[0] as string;
       const row = store.get(id);
       return row ? [{ status: row.status }] : [];
-    }
-    if (head.includes("update processed_stripe_events") && head.includes("status = 'done'")) {
-      const id = values[0] as string;
-      const row = store.get(id);
-      if (row) row.status = "done";
-      return [];
-    }
-    if (head.includes("update processed_stripe_events") && head.includes("updated_at = now()")) {
-      const id = values[0] as string;
-      const row = store.get(id);
-      if (row && row.status === "pending") {
-        row.updated_at = new Date();
-        return [{ stripe_session_id: id }];
-      }
-      return [];
     }
   }) as unknown as Parameters<typeof claimCheckoutSessionForProcessing>[1];
 
@@ -158,7 +152,11 @@ test("stale pending reclaim delivers exactly one order notice", async () => {
           amount_total: 800,
           currency: "usd",
           customer_details: { email: "stale@example.com", name: "Stale" },
-          line_items: { data: [{ description: "Board", quantity: 1 }] },
+        }),
+        listLineItems: () => ({
+          async *[Symbol.asyncIterator]() {
+            yield { description: "Board", quantity: 1 } as Stripe.LineItem;
+          },
         }),
       },
     },
@@ -199,7 +197,11 @@ test("fresh in-progress claim returns 409 so Stripe retries", async () => {
           amount_total: 500,
           currency: "usd",
           customer_details: { email: "buyer@example.com" },
-          line_items: { data: [] },
+        }),
+        listLineItems: () => ({
+          async *[Symbol.asyncIterator]() {
+            yield* [];
+          },
         }),
       },
     },
@@ -233,7 +235,11 @@ test("duplicate successful completion does not double-send", async () => {
           amount_total: 500,
           currency: "usd",
           customer_details: { email: "buyer@example.com" },
-          line_items: { data: [] },
+        }),
+        listLineItems: () => ({
+          async *[Symbol.asyncIterator]() {
+            yield* [];
+          },
         }),
       },
     },

@@ -17,37 +17,34 @@ function makeMockSql(store: Map<string, StoredEvent>) {
 
     if (head.includes("insert into processed_stripe_events")) {
       const sessionId = values[0] as string;
-      if (store.has(sessionId)) {
+      const existing = store.get(sessionId);
+
+      if (!existing) {
+        store.set(sessionId, {
+          stripe_session_id: sessionId,
+          status: "pending",
+          updated_at: new Date(),
+        });
+        return [{ stripe_session_id: sessionId, status: "pending" }];
+      }
+
+      if (existing.status === "done") {
         return [];
       }
-      store.set(sessionId, {
-        stripe_session_id: sessionId,
-        status: "pending",
-        updated_at: new Date(),
-      });
-      return [{ stripe_session_id: sessionId }];
+
+      const ageMs = Date.now() - existing.updated_at.getTime();
+      if (ageMs >= PENDING_CLAIM_TTL_MINUTES * 60_000) {
+        existing.updated_at = new Date();
+        return [{ stripe_session_id: sessionId, status: "pending" }];
+      }
+
+      return [];
     }
 
     if (head.includes("select status")) {
       const sessionId = values[0] as string;
       const row = store.get(sessionId);
       return row ? [{ status: row.status }] : [];
-    }
-
-    if (head.includes("update processed_stripe_events") && head.includes("updated_at = now()")) {
-      const sessionId = values[0] as string;
-      const row = store.get(sessionId);
-      if (!row || row.status !== "pending") {
-        return [];
-      }
-
-      const ageMs = Date.now() - row.updated_at.getTime();
-      if (ageMs < PENDING_CLAIM_TTL_MINUTES * 60_000) {
-        return [];
-      }
-
-      row.updated_at = new Date();
-      return [{ stripe_session_id: sessionId }];
     }
 
     throw new Error(`Unexpected SQL in mock: ${head.slice(0, 80)}`);
@@ -82,4 +79,54 @@ test("stale pending claims are reclaimed for processing", async () => {
 
   const claim = await claimCheckoutSessionForProcessing(sessionId, sql);
   assert.equal(claim.action, "process");
+});
+
+test("vanished row after conflict re-acquires claim on retry", async () => {
+  const store = new Map<string, StoredEvent>();
+  let vanishedAfterConflict = false;
+  const sessionId = "cs_vanished_row";
+
+  const sql = async (strings: TemplateStringsArray, ...values: unknown[]) => {
+    const head = (strings[0] ?? "").toLowerCase();
+
+    if (head.includes("insert into processed_stripe_events")) {
+      const id = values[0] as string;
+      if (!store.has(id)) {
+        store.set(id, {
+          stripe_session_id: id,
+          status: "pending",
+          updated_at: new Date(),
+        });
+        return [{ stripe_session_id: id, status: "pending" }];
+      }
+      vanishedAfterConflict = true;
+      store.delete(id);
+      return [];
+    }
+
+    if (head.includes("select status")) {
+      const id = values[0] as string;
+      if (vanishedAfterConflict) {
+        assert.equal(store.has(id), false);
+      }
+      const row = store.get(id);
+      return row ? [{ status: row.status }] : [];
+    }
+
+    throw new Error(`Unexpected SQL in mock: ${head.slice(0, 80)}`);
+  };
+
+  store.set(sessionId, {
+    stripe_session_id: sessionId,
+    status: "pending",
+    updated_at: new Date(),
+  });
+
+  const claim = await claimCheckoutSessionForProcessing(
+    sessionId,
+    sql as unknown as ReturnType<typeof import("@/lib/db").getSql>,
+  );
+  assert.equal(claim.action, "process");
+  assert.equal(vanishedAfterConflict, true);
+  assert.equal(store.get(sessionId)?.status, "pending");
 });

@@ -50,8 +50,49 @@ function isSchemaUnavailableError(error: unknown): boolean {
   );
 }
 
+type ClaimRow = { stripe_session_id: string; status: string };
+
+async function tryAcquireCheckoutSessionClaim(
+  client: SqlClient,
+  sessionId: string,
+): Promise<ClaimRow[]> {
+  return (await client`
+    insert into processed_stripe_events (stripe_session_id, status, updated_at)
+    values (${sessionId}, 'pending', now())
+    on conflict (stripe_session_id) do update
+    set updated_at = now()
+    where processed_stripe_events.status = 'pending'
+      and processed_stripe_events.updated_at < now() - (${PENDING_CLAIM_TTL_MINUTES} * interval '1 minute')
+    returning stripe_session_id, status
+  `) as ClaimRow[];
+}
+
+async function readCheckoutSessionClaimStatus(
+  client: SqlClient,
+  sessionId: string,
+): Promise<string | null> {
+  const existing = (await client`
+    select status
+    from processed_stripe_events
+    where stripe_session_id = ${sessionId}
+    limit 1
+  `) as { status: string }[];
+
+  return existing[0]?.status ?? null;
+}
+
+function classifyUnacquiredClaim(status: string | null): SessionClaimResult {
+  if (status === "done") {
+    return { action: "already_done" };
+  }
+  if (status === "pending") {
+    return { action: "in_progress" };
+  }
+  return { action: "in_progress" };
+}
+
 /**
- * Inserts a pending claim when the session has not been processed yet.
+ * Inserts or reclaims a pending claim atomically before order processing.
  */
 export async function claimCheckoutSessionForProcessing(
   sessionId: string,
@@ -60,46 +101,21 @@ export async function claimCheckoutSessionForProcessing(
   const client = resolveSql(sql);
 
   try {
-    const inserted = (await client`
-      insert into processed_stripe_events (stripe_session_id, status)
-      values (${sessionId}, 'pending')
-      on conflict (stripe_session_id) do nothing
-      returning stripe_session_id
-    `) as { stripe_session_id: string }[];
-
-    if (inserted.length > 0) {
+    const acquired = await tryAcquireCheckoutSessionClaim(client, sessionId);
+    if (acquired.length > 0) {
       return { action: "process" };
     }
 
-    const existing = (await client`
-      select status
-      from processed_stripe_events
-      where stripe_session_id = ${sessionId}
-      limit 1
-    `) as { status: string }[];
-
-    if (existing.length === 0) {
-      return { action: "process" };
+    let status = await readCheckoutSessionClaimStatus(client, sessionId);
+    if (status === null) {
+      const retry = await tryAcquireCheckoutSessionClaim(client, sessionId);
+      if (retry.length > 0) {
+        return { action: "process" };
+      }
+      status = await readCheckoutSessionClaimStatus(client, sessionId);
     }
 
-    if (existing[0]!.status === "done") {
-      return { action: "already_done" };
-    }
-
-    const reclaimed = (await client`
-      update processed_stripe_events
-      set updated_at = now()
-      where stripe_session_id = ${sessionId}
-        and status = 'pending'
-        and updated_at < now() - (${PENDING_CLAIM_TTL_MINUTES} * interval '1 minute')
-      returning stripe_session_id
-    `) as { stripe_session_id: string }[];
-
-    if (reclaimed.length > 0) {
-      return { action: "process" };
-    }
-
-    return { action: "in_progress" };
+    return classifyUnacquiredClaim(status);
   } catch (error) {
     if (isSchemaUnavailableError(error)) {
       throw new IdempotencyStoreError("schema_unavailable");

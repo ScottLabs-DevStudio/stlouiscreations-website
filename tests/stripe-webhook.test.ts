@@ -63,8 +63,13 @@ function paidDeps(stripe: Stripe) {
               name: "Taylor Example",
               email: "taylor@example.com",
             },
-            line_items: {
-              data: [{ description: "Cutting board", quantity: 1 }],
+          }),
+          listLineItems: () => ({
+            async *[Symbol.asyncIterator]() {
+              yield {
+                description: "Cutting board",
+                quantity: 1,
+              } as import("stripe").Stripe.LineItem;
             },
           }),
         },
