@@ -46,12 +46,10 @@ function paidSessionEvent(sessionId = "cs_test_paid") {
   };
 }
 
-test("paid checkout sends one order notice and rejects bad signatures", async () => {
-  const stripe = stripeClient();
-  const deliveries: GraphMailMessage[] = [];
-  const claims: string[] = [];
+function paidDeps(stripe: Stripe) {
+  let claimed = false;
 
-  const deps = {
+  return {
     stripe: {
       ...stripe,
       checkout: {
@@ -73,14 +71,32 @@ test("paid checkout sends one order notice and rejects bad signatures", async ()
       },
     } as unknown as Stripe,
     webhookSecret,
+    claimSession: async () => {
+      if (claimed) {
+        return { action: "already_done" as const };
+      }
+      return { action: "process" as const };
+    },
+    completeSession: async () => {
+      claimed = true;
+    },
+    releaseSession: async () => {
+      claimed = false;
+    },
+    deliverMail: async () => undefined,
+    logOrder: () => undefined,
+  };
+}
+
+test("paid checkout sends one order notice and rejects bad signatures", async () => {
+  const stripe = stripeClient();
+  const deliveries: GraphMailMessage[] = [];
+
+  const deps = {
+    ...paidDeps(stripe),
     deliverMail: async (message: GraphMailMessage) => {
       deliveries.push(message);
     },
-    claimSession: async (sessionId: string) => {
-      claims.push(sessionId);
-      return claims.length === 1;
-    },
-    logOrder: () => undefined,
   };
 
   const event = paidSessionEvent();
@@ -106,10 +122,10 @@ test("unpaid sessions and unrelated events are no-ops", async () => {
   const deps = {
     stripe,
     webhookSecret,
+    claimSession: async () => ({ action: "process" as const }),
     deliverMail: async (message: GraphMailMessage) => {
       deliveries.push(message);
     },
-    claimSession: async () => true,
   };
 
   const unpaid = {

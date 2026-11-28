@@ -34,11 +34,19 @@ export async function requestCheckoutSession(
     };
   }
 
-  const response = await fetchImpl("/api/checkout", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ items: payload }),
-  });
+  let response: Response;
+  try {
+    response = await fetchImpl("/api/checkout", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ items: payload }),
+    });
+  } catch {
+    return {
+      ok: false,
+      message: "Could not reach checkout. Check your connection and try again.",
+    };
+  }
 
   let data: { url?: string; error?: string } = {};
   try {

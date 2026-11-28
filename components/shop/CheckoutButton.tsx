@@ -28,16 +28,21 @@ export default function CheckoutButton({
     setLoading(true);
     setError(null);
 
-    const result = await requestCheckoutSession(items);
+    try {
+      const result = await requestCheckoutSession(items);
 
-    if (!result.ok) {
-      setError(result.message);
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+
+      onNavigate?.();
+      window.location.assign(result.url);
+    } catch {
+      setError("Could not reach checkout. Check your connection and try again.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    onNavigate?.();
-    window.location.assign(result.url);
   };
 
   return (

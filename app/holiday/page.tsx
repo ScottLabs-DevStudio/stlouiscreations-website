@@ -14,11 +14,14 @@ import {
 } from "@/lib/holiday-config";
 import {
   getHolidayCutoffStates,
+  HOLIDAY_PAGE_REVALIDATE_SECONDS,
   isCutoffClosed,
 } from "@/lib/holiday-cutoffs";
 import { HOLIDAY_CATALOG } from "@/lib/holiday-products";
 import { createPageMetadata } from "@/lib/seo";
 import { formatPrice } from "@/lib/utils";
+
+export const revalidate = HOLIDAY_PAGE_REVALIDATE_SECONDS;
 
 export const metadata: Metadata = createPageMetadata({
   title: "Holiday Gifts 2026",

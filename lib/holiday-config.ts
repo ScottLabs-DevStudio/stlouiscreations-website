@@ -1,8 +1,4 @@
-/**
- * Central holiday push configuration (prices and dates unconfirmed — verify before launch).
- * Stripe Price IDs for holiday SKUs belong on `lib/holiday-products.ts` entries (or live
- * `lib/products.ts` slugs) only — pending replacement with St. Louis Creations account prices.
- */
+/** Central holiday push configuration (prices and dates unconfirmed — verify before launch). */
 
 export const HOLIDAY_CAMPAIGN = {
   label: "Holiday 2026",

@@ -1,7 +1,13 @@
 import type Stripe from "stripe";
 import type { GraphMailMessage } from "@/lib/microsoft-graph-mail";
 import { sendGraphMail, type GraphMailConfig } from "@/lib/microsoft-graph-mail";
-import { claimProcessedCheckoutSession } from "@/lib/stripe/processed-events";
+import {
+  claimCheckoutSessionForProcessing,
+  completeCheckoutSessionProcessing,
+  IdempotencyStoreError,
+  releaseCheckoutSessionClaim,
+  type SessionClaimResult,
+} from "@/lib/stripe/processed-events";
 
 export const ORDER_NOTICE_TO = "contact@stlouiscreations.com";
 
@@ -10,7 +16,9 @@ export type WebhookHandlerDeps = {
   webhookSecret: string;
   graphConfig?: GraphMailConfig;
   deliverMail?: (message: GraphMailMessage) => Promise<void>;
-  claimSession?: (sessionId: string) => Promise<boolean>;
+  claimSession?: (sessionId: string) => Promise<SessionClaimResult>;
+  completeSession?: (sessionId: string) => Promise<void>;
+  releaseSession?: (sessionId: string) => Promise<void>;
   logOrder?: (payload: Record<string, unknown>) => void;
 };
 
@@ -101,10 +109,24 @@ async function handleCheckoutSessionCompleted(
     return { status: 200, body: { received: true } };
   }
 
-  const claimed = await (deps.claimSession ?? claimProcessedCheckoutSession)(
-    session.id,
-  );
-  if (!claimed) {
+  let claim: SessionClaimResult;
+  try {
+    claim = await (deps.claimSession ?? claimCheckoutSessionForProcessing)(
+      session.id,
+    );
+  } catch (error) {
+    if (error instanceof IdempotencyStoreError) {
+      console.error(error.message);
+      return {
+        status: 500,
+        body: { error: "Order idempotency store is unavailable." },
+      };
+    }
+    console.error("Stripe webhook claim failed", error);
+    return { status: 500, body: { error: "Failed to process webhook event." } };
+  }
+
+  if (claim.action === "already_done" || claim.action === "in_progress") {
     return { status: 200, body: { received: true } };
   }
 
@@ -121,7 +143,8 @@ async function handleCheckoutSessionCompleted(
     lineItemCount,
   });
 
-  const customerEmail = expanded.customer_details?.email ?? "noreply@stlouiscreations.com";
+  const customerEmail =
+    expanded.customer_details?.email ?? "noreply@stlouiscreations.com";
 
   const message: GraphMailMessage = {
     to: ORDER_NOTICE_TO,
@@ -130,22 +153,35 @@ async function handleCheckoutSessionCompleted(
     html: buildOrderNoticeHtml(expanded),
   };
 
-  try {
-    const deliver =
-      deps.deliverMail ??
-      (async (mail: GraphMailMessage) => {
-        await sendGraphMail(mail, {
-          tenantId: deps.graphConfig?.tenantId ?? process.env.MS_TENANT_ID,
-          clientId: deps.graphConfig?.clientId ?? process.env.MS_CLIENT_ID,
-          clientSecret:
-            deps.graphConfig?.clientSecret ?? process.env.MS_CLIENT_SECRET,
-          fromEmail: deps.graphConfig?.fromEmail ?? process.env.MS_FROM_EMAIL,
-        });
+  const deliver =
+    deps.deliverMail ??
+    (async (mail: GraphMailMessage) => {
+      await sendGraphMail(mail, {
+        tenantId: deps.graphConfig?.tenantId ?? process.env.MS_TENANT_ID,
+        clientId: deps.graphConfig?.clientId ?? process.env.MS_CLIENT_ID,
+        clientSecret:
+          deps.graphConfig?.clientSecret ?? process.env.MS_CLIENT_SECRET,
+        fromEmail: deps.graphConfig?.fromEmail ?? process.env.MS_FROM_EMAIL,
       });
+    });
 
+  try {
     await deliver(message);
+    await (deps.completeSession ?? completeCheckoutSessionProcessing)(
+      session.id,
+    );
   } catch (error) {
     console.error("Stripe webhook order notice failed", error);
+    try {
+      await (deps.releaseSession ?? releaseCheckoutSessionClaim)(session.id);
+    } catch (releaseError) {
+      if (releaseError instanceof IdempotencyStoreError) {
+        console.error(releaseError.message);
+      } else {
+        console.error("Stripe webhook claim release failed", releaseError);
+      }
+    }
+
     return {
       status: 500,
       body: { error: "Failed to send order notice." },

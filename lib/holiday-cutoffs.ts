@@ -4,6 +4,9 @@ import {
   type HolidayCutoffKey,
 } from "@/lib/holiday-config";
 
+/** ISR window so cutoff UI updates without a full redeploy. */
+export const HOLIDAY_PAGE_REVALIDATE_SECONDS = 3600;
+
 export type CutoffSnapshot = {
   key: HolidayCutoffKey;
   closed: boolean;

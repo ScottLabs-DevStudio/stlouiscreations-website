@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   getHolidayCutoffStates,
+  HOLIDAY_PAGE_REVALIDATE_SECONDS,
   isCutoffClosed,
   isHolidayCampaignActive,
 } from "@/lib/holiday-cutoffs";
@@ -16,6 +17,10 @@ test("cutoff states flip closed after the configured instant", () => {
   const states = getHolidayCutoffStates(afterShip);
   const shipped = states.find((entry) => entry.key === "shippedOrders");
   assert.ok(shipped?.closed);
+});
+
+test("holiday page revalidates hourly so cutoff state can refresh", () => {
+  assert.equal(HOLIDAY_PAGE_REVALIDATE_SECONDS, 3600);
 });
 
 test("campaign active only inside the holiday window", () => {

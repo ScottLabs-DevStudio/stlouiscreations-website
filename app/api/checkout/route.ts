@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { validateCheckoutAllowlist } from "@/lib/checkout/allowlist";
 import { runCheckout } from "@/lib/checkout/run-checkout";
 import { validateCheckoutItems } from "@/lib/checkout-validation";
 import { getStripe } from "@/lib/stripe";
@@ -12,11 +13,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: validation.message }, { status: 400 });
     }
 
+    const allowlist = validateCheckoutAllowlist(validation.items);
+    if (!allowlist.ok) {
+      return NextResponse.json({ error: allowlist.message }, { status: 400 });
+    }
+
     const stripe = getStripe();
     const siteUrl =
       process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.stlouiscreations.com";
 
-    const result = await runCheckout(stripe, validation.items, siteUrl);
+    const result = await runCheckout(stripe, allowlist.items, siteUrl);
 
     if (!result.ok) {
       console.error("Checkout session failed", result.log);

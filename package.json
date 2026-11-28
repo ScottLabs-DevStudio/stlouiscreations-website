@@ -11,7 +11,7 @@
     "stripe:sync-catalog": "tsx scripts/sync-stripe-catalog.ts",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --import tsx --test tests/local-search.test.ts tests/admin-jds-import.test.ts tests/analytics-events.test.ts tests/shop-category-navigation.test.ts tests/stripe-catalog-sync.test.ts tests/topic-hubs.test.ts tests/quote-request.test.ts tests/microsoft-graph-mail.test.ts tests/contact-api.test.ts tests/submit-quote-request.test.ts tests/telnyx-voicemail.test.ts tests/checkout-validation.test.ts tests/checkout-client.test.ts tests/checkout-api.test.ts tests/holiday-cutoffs.test.ts tests/holiday-products.test.ts tests/stripe-webhook.test.ts tests/stripe-checkout-errors.test.ts scripts/vercel-ignore-build.test.mjs",
+    "test": "node --import tsx --test tests/local-search.test.ts tests/admin-jds-import.test.ts tests/analytics-events.test.ts tests/shop-category-navigation.test.ts tests/stripe-catalog-sync.test.ts tests/topic-hubs.test.ts tests/quote-request.test.ts tests/microsoft-graph-mail.test.ts tests/contact-api.test.ts tests/submit-quote-request.test.ts tests/telnyx-voicemail.test.ts tests/checkout-validation.test.ts tests/checkout-client.test.ts tests/checkout-api.test.ts tests/holiday-cutoffs.test.ts tests/holiday-products.test.ts tests/stripe-webhook.test.ts tests/stripe-checkout-errors.test.ts tests/checkout-allowlist.test.ts tests/stlouis-stripe-prices.test.ts tests/stripe-webhook-idempotency.test.ts scripts/vercel-ignore-build.test.mjs",
     "test:readiness": "node --import tsx --test tests/analytics-events.test.ts",
     "test:catalog": "node --import tsx --test tests/stripe-catalog-sync.test.ts tests/admin-jds-import.test.ts tests/topic-hubs.test.ts"
   },

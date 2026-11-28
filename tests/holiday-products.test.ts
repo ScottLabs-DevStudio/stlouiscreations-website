@@ -5,6 +5,7 @@ import {
   getHolidayCartProduct,
   holidayEntryShowsAddToCart,
 } from "@/lib/holiday-products";
+import { ST_LOUIS_LIVE_PRICE_ID_PATTERN } from "@/lib/stripe/stlouis-stripe-prices";
 
 test("disabled holiday SKUs never expose add-to-cart", () => {
   const disabled = HOLIDAY_CATALOG.filter((entry) => !entry.enabled);
@@ -23,5 +24,5 @@ test("live cutting board holiday entry resolves to a cart product", () => {
   const product = getHolidayCartProduct(board!);
   assert.ok(product);
   assert.equal(product?.slug, "stllc-slt075");
-  assert.match(product?.stripePriceId ?? "", /^price_/);
+  assert.match(product?.stripePriceId ?? "", ST_LOUIS_LIVE_PRICE_ID_PATTERN);
 });

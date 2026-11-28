@@ -70,4 +70,14 @@ test("requestCheckoutSession redirects on success and surfaces API errors", asyn
 
   const missing = await requestCheckoutSession(items, missingUrlFetch);
   assert.equal(missing.ok, false);
+
+  const networkFetch: typeof fetch = async () => {
+    throw new TypeError("fetch failed");
+  };
+
+  const network = await requestCheckoutSession(items, networkFetch);
+  assert.equal(network.ok, false);
+  if (!network.ok) {
+    assert.match(network.message, /could not reach checkout/i);
+  }
 });
