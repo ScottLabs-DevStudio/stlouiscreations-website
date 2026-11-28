@@ -109,14 +109,10 @@ export function buildOrderNoticeHtml(
   `.trim();
 }
 
-async function handleCheckoutSessionCompleted(
+async function processPaidCheckoutSession(
   session: Stripe.Checkout.Session,
   deps: WebhookHandlerDeps,
 ): Promise<WebhookHandlerResult> {
-  if (session.payment_status !== "paid") {
-    return { status: 200, body: { received: true } };
-  }
-
   let claim: SessionClaimResult;
   try {
     claim = await (deps.claimSession ?? claimCheckoutSessionForProcessing)(
@@ -207,6 +203,28 @@ async function handleCheckoutSessionCompleted(
   return { status: 200, body: { received: true } };
 }
 
+async function handleCheckoutSessionCompleted(
+  session: Stripe.Checkout.Session,
+  deps: WebhookHandlerDeps,
+): Promise<WebhookHandlerResult> {
+  if (session.payment_status !== "paid") {
+    return { status: 200, body: { received: true } };
+  }
+
+  return processPaidCheckoutSession(session, deps);
+}
+
+function handleAsyncPaymentFailed(
+  session: Stripe.Checkout.Session,
+  deps: WebhookHandlerDeps,
+): WebhookHandlerResult {
+  (deps.logOrder ?? console.log).call(console, {
+    event: "stripe_checkout_async_payment_failed",
+    sessionId: session.id,
+  });
+  return { status: 200, body: { received: true } };
+}
+
 /** Verifies and dispatches a Stripe webhook payload. */
 export async function handleStripeWebhookRequest(
   rawBody: string,
@@ -232,9 +250,18 @@ export async function handleStripeWebhookRequest(
     return { status: 400, body: { error: "Invalid Stripe signature." } };
   }
 
+  const session = event.data.object as Stripe.Checkout.Session;
+
   if (event.type === "checkout.session.completed") {
-    const session = event.data.object as Stripe.Checkout.Session;
     return handleCheckoutSessionCompleted(session, deps);
+  }
+
+  if (event.type === "checkout.session.async_payment_succeeded") {
+    return processPaidCheckoutSession(session, deps);
+  }
+
+  if (event.type === "checkout.session.async_payment_failed") {
+    return handleAsyncPaymentFailed(session, deps);
   }
 
   return { status: 200, body: { received: true } };
