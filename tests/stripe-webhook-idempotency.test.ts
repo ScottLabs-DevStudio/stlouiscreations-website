@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import Stripe from "stripe";
 import type { GraphMailMessage } from "@/lib/microsoft-graph-mail";
-import { IdempotencyStoreError } from "@/lib/stripe/processed-events";
+import {
+  IdempotencyStoreError,
+  claimCheckoutSessionForProcessing,
+} from "@/lib/stripe/processed-events";
 import { handleStripeWebhookRequest } from "@/lib/stripe/webhook-handler";
 
 const webhookSecret = "whsec_test_secret";
@@ -90,6 +93,129 @@ test("mail failure releases claim so retry can notify once", async () => {
   const second = await handleStripeWebhookRequest(rawBody, header, deps);
   assert.equal(second.status, 200);
   assert.equal(deliveries.length, 1);
+});
+
+test("stale pending reclaim delivers exactly one order notice", async () => {
+  const sessionId = "cs_stale_webhook";
+  const deliveries: GraphMailMessage[] = [];
+  type StoredEvent = {
+    stripe_session_id: string;
+    status: "pending" | "done";
+    updated_at: Date;
+  };
+  const store = new Map<string, StoredEvent>([
+    [
+      sessionId,
+      {
+        stripe_session_id: sessionId,
+        status: "pending",
+        updated_at: new Date(Date.now() - 11 * 60_000),
+      },
+    ],
+  ]);
+
+  const sql = (async (strings: TemplateStringsArray, ...values: unknown[]) => {
+    const head = (strings[0] ?? "").toLowerCase();
+    if (head.includes("insert into processed_stripe_events")) {
+      const id = values[0] as string;
+      if (store.has(id)) return [];
+      store.set(id, {
+        stripe_session_id: id,
+        status: "pending",
+        updated_at: new Date(),
+      });
+      return [{ stripe_session_id: id }];
+    }
+    if (head.includes("select status")) {
+      const id = values[0] as string;
+      const row = store.get(id);
+      return row ? [{ status: row.status }] : [];
+    }
+    if (head.includes("update processed_stripe_events") && head.includes("status = 'done'")) {
+      const id = values[0] as string;
+      const row = store.get(id);
+      if (row) row.status = "done";
+      return [];
+    }
+    if (head.includes("update processed_stripe_events") && head.includes("updated_at = now()")) {
+      const id = values[0] as string;
+      const row = store.get(id);
+      if (row && row.status === "pending") {
+        row.updated_at = new Date();
+        return [{ stripe_session_id: id }];
+      }
+      return [];
+    }
+  }) as unknown as Parameters<typeof claimCheckoutSessionForProcessing>[1];
+
+  const stripe = {
+    ...stripeClient(),
+    checkout: {
+      sessions: {
+        retrieve: async () => ({
+          id: sessionId,
+          payment_status: "paid",
+          amount_total: 800,
+          currency: "usd",
+          customer_details: { email: "stale@example.com", name: "Stale" },
+          line_items: { data: [{ description: "Board", quantity: 1 }] },
+        }),
+      },
+    },
+  } as unknown as Stripe;
+
+  const deps = {
+    stripe,
+    webhookSecret,
+    claimSession: (id: string) => claimCheckoutSessionForProcessing(id, sql),
+    completeSession: async () => {
+      const row = store.get(sessionId);
+      if (row) row.status = "done";
+    },
+    releaseSession: async () => {
+      store.delete(sessionId);
+    },
+    deliverMail: async (message: GraphMailMessage) => {
+      deliveries.push(message);
+    },
+    logOrder: () => undefined,
+  };
+
+  const { rawBody, header } = signedPaidEvent(sessionId);
+  const result = await handleStripeWebhookRequest(rawBody, header, deps);
+  assert.equal(result.status, 200);
+  assert.equal(deliveries.length, 1);
+});
+
+test("fresh in-progress claim returns 409 so Stripe retries", async () => {
+  const sessionId = "cs_in_progress";
+  const stripe = {
+    ...stripeClient(),
+    checkout: {
+      sessions: {
+        retrieve: async () => ({
+          id: sessionId,
+          payment_status: "paid",
+          amount_total: 500,
+          currency: "usd",
+          customer_details: { email: "buyer@example.com" },
+          line_items: { data: [] },
+        }),
+      },
+    },
+  } as unknown as Stripe;
+
+  const deps = {
+    stripe,
+    webhookSecret,
+    claimSession: async () => ({ action: "in_progress" as const }),
+    deliverMail: async () => undefined,
+    logOrder: () => undefined,
+  };
+
+  const { rawBody, header } = signedPaidEvent(sessionId);
+  const result = await handleStripeWebhookRequest(rawBody, header, deps);
+  assert.equal(result.status, 409);
 });
 
 test("duplicate successful completion does not double-send", async () => {

@@ -2,6 +2,9 @@ import { getSql } from "@/lib/db";
 
 type SqlClient = ReturnType<typeof getSql>;
 
+/** Pending claims older than this may be reclaimed by a retrying webhook delivery. */
+export const PENDING_CLAIM_TTL_MINUTES = 10;
+
 export type SessionClaimResult =
   | { action: "process" }
   | { action: "already_done" }
@@ -20,11 +23,15 @@ export class IdempotencyStoreError extends Error {
 }
 
 function resolveSql(sql?: SqlClient): SqlClient {
+  if (sql) {
+    return sql;
+  }
+
   if (!process.env.DATABASE_URL?.trim()) {
     throw new IdempotencyStoreError("missing_database_url");
   }
 
-  return sql ?? getSql();
+  return getSql();
 }
 
 function isSchemaUnavailableError(error: unknown): boolean {
@@ -77,6 +84,19 @@ export async function claimCheckoutSessionForProcessing(
 
     if (existing[0]!.status === "done") {
       return { action: "already_done" };
+    }
+
+    const reclaimed = (await client`
+      update processed_stripe_events
+      set updated_at = now()
+      where stripe_session_id = ${sessionId}
+        and status = 'pending'
+        and updated_at < now() - (${PENDING_CLAIM_TTL_MINUTES} * interval '1 minute')
+      returning stripe_session_id
+    `) as { stripe_session_id: string }[];
+
+    if (reclaimed.length > 0) {
+      return { action: "process" };
     }
 
     return { action: "in_progress" };

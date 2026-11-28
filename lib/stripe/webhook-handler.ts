@@ -25,14 +25,16 @@ export type WebhookHandlerDeps = {
 export type WebhookHandlerResult =
   | { status: 200; body: { received: true } }
   | { status: 400; body: { error: string } }
+  | { status: 409; body: { error: string } }
   | { status: 500; body: { error: string } };
 
-function escapeHtml(value: string) {
+export function escapeHtml(value: string) {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 type CheckoutShippingDetails = {
@@ -56,17 +58,20 @@ function formatShippingAddress(
 
   const { line1, line2, city, state, postal_code, country } = shipping.address;
   return [
-    shipping.name ?? undefined,
-    line1,
-    line2,
-    [city, state, postal_code].filter(Boolean).join(", "),
-    country,
+    shipping.name ? escapeHtml(shipping.name) : undefined,
+    line1 ? escapeHtml(line1) : undefined,
+    line2 ? escapeHtml(line2) : undefined,
+    [city, state, postal_code]
+      .filter(Boolean)
+      .map((part) => escapeHtml(String(part)))
+      .join(", "),
+    country ? escapeHtml(country) : undefined,
   ]
     .filter(Boolean)
     .join("<br />");
 }
 
-function buildOrderNoticeHtml(session: Stripe.Checkout.Session) {
+export function buildOrderNoticeHtml(session: Stripe.Checkout.Session) {
   const customerName = session.customer_details?.name ?? "Not provided";
   const customerEmail = session.customer_details?.email ?? "Not provided";
   const sessionWithShipping = session as Stripe.Checkout.Session & {
@@ -126,8 +131,15 @@ async function handleCheckoutSessionCompleted(
     return { status: 500, body: { error: "Failed to process webhook event." } };
   }
 
-  if (claim.action === "already_done" || claim.action === "in_progress") {
+  if (claim.action === "already_done") {
     return { status: 200, body: { received: true } };
+  }
+
+  if (claim.action === "in_progress") {
+    return {
+      status: 409,
+      body: { error: "Checkout session is already being processed." },
+    };
   }
 
   const expanded = await deps.stripe.checkout.sessions.retrieve(session.id, {

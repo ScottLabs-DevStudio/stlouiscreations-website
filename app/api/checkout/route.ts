@@ -13,7 +13,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: validation.message }, { status: 400 });
     }
 
-    const allowlist = validateCheckoutAllowlist(validation.items);
+    let allowlist;
+    try {
+      allowlist = await validateCheckoutAllowlist(validation.items);
+    } catch (error) {
+      console.error(
+        "Checkout allowlist unavailable",
+        error instanceof Error ? error.name : "unknown",
+      );
+      return NextResponse.json(
+        { error: "Checkout is temporarily unavailable. Please try again." },
+        { status: 503 },
+      );
+    }
+
     if (!allowlist.ok) {
       return NextResponse.json({ error: allowlist.message }, { status: 400 });
     }

@@ -1,4 +1,5 @@
 import type { CheckoutLineItem } from "@/lib/checkout-validation";
+import { fetchActiveCartStripePriceIdsFromDatabase } from "@/lib/catalog/checkout-prices";
 import { HOLIDAY_CATALOG, getHolidayCartProduct } from "@/lib/holiday-products";
 import { products, type Product } from "@/lib/products";
 
@@ -20,17 +21,7 @@ function isActiveCartProduct(product: Product): boolean {
   return priceId.length > 0;
 }
 
-/** Stripe Price IDs permitted for server-side checkout (catalog allowlist). */
-export function getAllowedCheckoutStripePriceIds(): ReadonlySet<string> {
-  const allowed = new Set<string>();
-
-  for (const product of products) {
-    if (!isActiveCartProduct(product)) {
-      continue;
-    }
-    allowed.add(product.stripePriceId.trim());
-  }
-
+function collectHolidayAllowlistPrices(allowed: Set<string>) {
   for (const entry of HOLIDAY_CATALOG) {
     if (!entry.enabled) {
       continue;
@@ -41,7 +32,44 @@ export function getAllowedCheckoutStripePriceIds(): ReadonlySet<string> {
     }
     allowed.add(holidayProduct.stripePriceId.trim());
   }
+}
 
+function collectLocalAllowlistPrices(allowed: Set<string>) {
+  for (const product of products) {
+    if (!isActiveCartProduct(product)) {
+      continue;
+    }
+    allowed.add(product.stripePriceId.trim());
+  }
+}
+
+export type CheckoutAllowlistDeps = {
+  /** Test hook: when DATABASE_URL is set, use instead of live Neon query. */
+  fetchDatabasePriceIds?: () => Promise<ReadonlySet<string>>;
+};
+
+function databaseConfigured(): boolean {
+  return Boolean(process.env.DATABASE_URL?.trim());
+}
+
+/** Stripe Price IDs permitted for server-side checkout (catalog allowlist). */
+export async function getAllowedCheckoutStripePriceIds(
+  deps?: CheckoutAllowlistDeps,
+): Promise<ReadonlySet<string>> {
+  const allowed = new Set<string>();
+  collectHolidayAllowlistPrices(allowed);
+
+  if (databaseConfigured()) {
+    const dbPrices = deps?.fetchDatabasePriceIds
+      ? await deps.fetchDatabasePriceIds()
+      : await fetchActiveCartStripePriceIdsFromDatabase();
+    for (const priceId of Array.from(dbPrices)) {
+      allowed.add(priceId);
+    }
+    return allowed;
+  }
+
+  collectLocalAllowlistPrices(allowed);
   return allowed;
 }
 
@@ -49,10 +77,11 @@ export type CheckoutAllowlistResult =
   | { ok: true; items: CheckoutLineItem[] }
   | { ok: false; message: string };
 
-export function validateCheckoutAllowlist(
+export async function validateCheckoutAllowlist(
   items: CheckoutLineItem[],
-): CheckoutAllowlistResult {
-  const allowed = getAllowedCheckoutStripePriceIds();
+  deps?: CheckoutAllowlistDeps,
+): Promise<CheckoutAllowlistResult> {
+  const allowed = await getAllowedCheckoutStripePriceIds(deps);
 
   for (let index = 0; index < items.length; index += 1) {
     const item = items[index]!;
