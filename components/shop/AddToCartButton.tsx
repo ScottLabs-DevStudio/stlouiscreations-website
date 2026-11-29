@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useCart } from "@/lib/cart-context";
+import { clampCheckoutQuantity } from "@/lib/checkout-quantity";
 import type { ShopProduct } from "@/lib/shop-product";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +22,13 @@ export default function AddToCartButton({
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
 
-  if (product.purchaseMode === "quote") {
+  const checkoutReady =
+    product.purchaseMode !== "quote" &&
+    typeof product.stripePriceId === "string" &&
+    product.stripePriceId.trim().length > 0;
+
+  if (!checkoutReady) {
+    if (product.purchaseMode === "quote") {
     return (
       <Link
         href={`/contact?product=${encodeURIComponent(product.slug)}`}
@@ -35,10 +42,13 @@ export default function AddToCartButton({
         Request Quote
       </Link>
     );
+    }
+
+    return null;
   }
 
   const handleClick = () => {
-    addItem(product, quantity);
+    addItem(product, clampCheckoutQuantity(quantity));
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);
   };

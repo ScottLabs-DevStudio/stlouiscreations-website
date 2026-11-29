@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useReducer, useEffect, type ReactNode } from "react";
+import { clampCheckoutQuantity } from "./checkout-quantity";
 import type { ShopProduct } from "./shop-product";
 
 export interface CartItem {
@@ -41,13 +42,24 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         return {
           items: state.items.map((item) =>
             item.product.slug === action.product.slug
-              ? { ...item, quantity: item.quantity + (action.quantity || 1) }
+              ? {
+                  ...item,
+                  quantity: clampCheckoutQuantity(
+                    item.quantity + (action.quantity || 1),
+                  ),
+                }
               : item
           ),
         };
       }
       return {
-        items: [...state.items, { product: action.product, quantity: action.quantity || 1 }],
+        items: [
+          ...state.items,
+          {
+            product: action.product,
+            quantity: clampCheckoutQuantity(action.quantity || 1),
+          },
+        ],
       };
     }
     case "REMOVE_ITEM":
@@ -63,14 +75,19 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       return {
         items: state.items.map((item) =>
           item.product.slug === action.slug
-            ? { ...item, quantity: action.quantity }
+            ? { ...item, quantity: clampCheckoutQuantity(action.quantity) }
             : item
         ),
       };
     case "CLEAR_CART":
       return { items: [] };
     case "LOAD_CART":
-      return { items: action.items };
+      return {
+        items: action.items.map((item) => ({
+          ...item,
+          quantity: clampCheckoutQuantity(item.quantity),
+        })),
+      };
     default:
       return state;
   }

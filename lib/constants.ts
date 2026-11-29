@@ -14,6 +14,7 @@ export const navLinks = [
   { label: "Catalogs", href: "/catalogs" },
   { label: "Fundraisers", href: "/fundraisers" },
   { label: "Shop", href: "/shop" },
+  { label: "Holiday", href: "/holiday" },
   { label: "About", href: "/about" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },

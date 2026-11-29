@@ -124,7 +124,7 @@ export function BrandHeroPanel({
       />
       <div className="absolute inset-0 bg-gradient-to-t from-background via-background/45 to-background/10" />
       <div className="absolute inset-0 bg-gradient-to-r from-background/15 via-transparent to-background/70" />
-      <div className="absolute bottom-5 left-5 right-5 sm:bottom-6 sm:left-6 sm:right-8">
+      <div className="absolute bottom-5 left-5 right-20 sm:bottom-6 sm:left-6 sm:right-8">
         <p className="font-display text-xs uppercase tracking-[0.22em] text-primary">
           {label}
         </p>

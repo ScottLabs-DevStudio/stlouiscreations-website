@@ -1,10 +1,14 @@
 import { polarCamelProducts } from "./polar-camel-products";
+import { applyStLouisStripePrices } from "./stripe/stlouis-stripe-prices";
+
+/** Stripe Price IDs for checkout live in `lib/stripe/stlouis-stripe-prices.ts` (merged by slug). */
 
 export interface Product {
   slug: string;
   name: string;
   price: number; // cents
   stripePriceId: string;
+  stripeLookupKey?: string;
   images: string[];
   videos?: string[];
   description: string;
@@ -341,7 +345,7 @@ const baseProducts: Product[] = [
     slug: "stllc-slt075",
     name: "13 1/4\" x 7\" Acacia Wood/Slate Cutting Board (Personalized)",
     price: 3496,
-    stripePriceId: "price_1TP0y2HYoNGH7WzgaOr1z94V",
+    stripePriceId: "price_1Ugnm6HGKT8CyW9R8aghZMLH",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT075_Mom.png?v=1679718385", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT075.png?v=1679718385", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT075_BLANK.png?v=1679718385", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT075_BACK_BLANK.png?v=1679718385"],
     description: "Looking for the perfect wedding or housewarming gift? Look no further than this stunning custom engraved cutting board! Made of beautiful slate and solid Acacia wood, this board is not only a gorgeous addition to any kitchen, but it's also incredibly useful.",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -354,7 +358,7 @@ const baseProducts: Product[] = [
     slug: "stllc-slt076",
     name: "16\" x 7 3/4\" Acacia Wood/Slate Cutting Board",
     price: 2696,
-    stripePriceId: "price_1TP0y2HYoNGH7WzgTlBwtM5E",
+    stripePriceId: "price_1UgnmSHGKT8CyW9RnzHZQX4n",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT076.png?v=1679718717", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT076_BLANK.png?v=1679718717", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT076_BACK_BLANK.png?v=1679718653"],
     description: "Looking for the perfect wedding or housewarming gift? Look no further than this stunning custom engraved cutting board! Made of beautiful slate and solid Acacia wood, this board is not only a gorgeous addition to any kitchen, but it's also incredibly useful.",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -367,7 +371,7 @@ const baseProducts: Product[] = [
     slug: "stllc-slt081",
     name: "17 1/2\" x 6\" Acacia Wood/Slate Serving Board with Two Tools",
     price: 3696,
-    stripePriceId: "price_1TP0y3HYoNGH7WzgRDIZswma",
+    stripePriceId: "price_1UgnmTHGKT8CyW9RcEzka4LA",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT081.png?v=1679720091", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT081_STYLED.png?v=1679720105", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT081_BLANK.png?v=1679720105", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT081_BACK_BLANK.png?v=1679720105"],
     description: "Looking for the perfect wedding or housewarming gift? Look no further than this stunning custom engraved cutting board! Made of beautiful slate and solid Acacia wood, this board is not only a gorgeous addition to any kitchen, but it's also incredibly useful.",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -380,7 +384,7 @@ const baseProducts: Product[] = [
     slug: "stllc-slt078",
     name: "18 1/2\" x 4 1/4\" Acacia Wood/Slate Serving Board",
     price: 2996,
-    stripePriceId: "price_1TP0y4HYoNGH7WzgV87iYwdN",
+    stripePriceId: "price_1UgnmUHGKT8CyW9RAgw1b6IU",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT078_STYLED.png?v=1679719283", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT078.png?v=1679719283", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT078_1.png?v=1679719283", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT078_BLANK.png?v=1679719283"],
     description: "This custom engraved solid wood serving board with handle and slate coasters can be customized to suit. It makes a wonderful wedding or house-warming gift! It is also a beautiful, useful piece to add to your own kitchen, and use to host your favorite guests.",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -393,7 +397,7 @@ const baseProducts: Product[] = [
     slug: "stllc-slt001",
     name: "4\" x 4\" Slate Coaster (Round / Square) - Personalized",
     price: 499,
-    stripePriceId: "price_1TP0y4HYoNGH7Wzg38UnHgbZ",
+    stripePriceId: "price_1UgnmVHGKT8CyW9R6enNitpZ",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/files/gps_generated_86ff66f6-c82d-47f9-a889-881e4c7c6ebf.png?v=1719258159", "https://cdn.shopify.com/s/files/1/0459/7586/3459/files/gps_generated.png?v=1719258927", "https://cdn.shopify.com/s/files/1/0459/7586/3459/files/gps_generated_c4ab6943-64c1-40f1-9ce3-23f10289cb71.png?v=1719258927", "https://cdn.shopify.com/s/files/1/0459/7586/3459/files/4__x_4__Slate_Coaster__Round___Square__-_Personalized_edited_1.png?v=1719258923"],
     description: "Looking for a unique and customizable gift idea for your next corporate event or special occasion? Check out our personalized slate stone decor pieces! Each piece is made of real slate, ensuring that no two are exactly alike.",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -406,7 +410,7 @@ const baseProducts: Product[] = [
     slug: "stllc-slt077",
     name: "Acacia Wood/Slate Cutting Board 13\" x 9\"",
     price: 3696,
-    stripePriceId: "price_1TP0y5HYoNGH7WzgYBOzawQN",
+    stripePriceId: "price_1UgnmWHGKT8CyW9RCTVJJsI5",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT077_Mom.png?v=1679718474", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT077.png?v=1679718474", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT077_BACK_BLANK.png?v=1679718474", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT077_BLANK.png?v=1679718475"],
     description: "Looking for the perfect wedding or housewarming gift? Look no further than this stunning custom engraved cutting board! Made of beautiful slate and solid Acacia wood, this board is not only a gorgeous addition to any kitchen, but it's also incredibly useful.",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -419,7 +423,7 @@ const baseProducts: Product[] = [
     slug: "slate-coaster-serving-board-set",
     name: "Acadia Wood and Slate Serving Board",
     price: 3496,
-    stripePriceId: "price_1TP0y6HYoNGH7Wzg1Gty7XBh",
+    stripePriceId: "price_1UgnmXHGKT8CyW9RWZNCXXMO",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT078_49405c37-1d05-4be7-ad79-32d4b0d6598a.png?v=1717113738", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT078_1_cb695f6a-d2de-4e0f-861e-7144b422d18e.png?v=1717113738", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT078_BLANK_a1626832-8dab-4c14-a58b-625a7bb679c6.png?v=1717113738", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT078_STYLED_f48d3cad-6d3d-4f4b-a9a6-54d7380a5794.png?v=1717113738"],
     description: "Individual beverage coasters are a great addition to the Acadia Wood and Slate serving board and at $4.00 each you can have several coasters to use in conjunction with the serving board.",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -432,7 +436,7 @@ const baseProducts: Product[] = [
     slug: "stllc-slt061",
     name: "Rectangle Slate Cutting Board with Hanger String - 11 1/2\" x 8 3/4\"",
     price: 1696,
-    stripePriceId: "price_1TP0y6HYoNGH7WzgzIQUM2CJ",
+    stripePriceId: "price_1UgnmYHGKT8CyW9Rxj1Gy1H7",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT061.png?v=1679722949", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT061set.jpg?v=1679931267", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT061_BLANK.png?v=1679931267"],
     description: "Introducing our laserable Slate Stone Decor piece, the perfect choice for corporate or personal gifts! With the option to customize it with your choice of engraving, this is a truly unique and personalized present.",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -445,7 +449,7 @@ const baseProducts: Product[] = [
     slug: "stllc-slt071",
     name: "Rectangle Slate Cutting Board with Hanger String - 13 1/2\" x 7\"",
     price: 1696,
-    stripePriceId: "price_1TP0y7HYoNGH7WzgI96CvJYQ",
+    stripePriceId: "price_1UgnmZHGKT8CyW9RVVq4cMDk",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT071.png?v=1679718286", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT071_BLANK.png?v=1679718313"],
     description: "Looking for a unique and personalized gift that's sure to impress? Look no further than our laserable Slate Stone Decor piece! Whether you're in the market for a corporate gift or something special for a loved one, this customizable piece is sure to fit the bill.",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -458,7 +462,7 @@ const baseProducts: Product[] = [
     slug: "stllc-slt030",
     name: "Rectangle Slate Decor with Hanger String - 10\" x 4\"",
     price: 1496,
-    stripePriceId: "price_1TP0y8HYoNGH7WzgK9FuL52q",
+    stripePriceId: "price_1UgnmaHGKT8CyW9R26igdh7e",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT030.png?v=1679721521", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT030_BLANK.png?v=1679721521"],
     description: "Enhance the aesthetic appeal of your cherished living area with our exquisite natural slate decor, perfectly suitable for indoor display. This beautiful slate hanger serves as an exceptional gift for significant occasions such as weddings or housewarmings.",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -471,7 +475,7 @@ const baseProducts: Product[] = [
     slug: "stllc-slt042",
     name: "Rectangle Slate Decor with Plastic Feet - 10\" x 8\"",
     price: 1696,
-    stripePriceId: "price_1TP0y8HYoNGH7Wzgk4cqU4ud",
+    stripePriceId: "price_1UgnmbHGKT8CyW9RaGIBbGzO",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT042.png?v=1679930206", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT042-Set.jpg?v=1679930206", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT042_FRONT_BLANK.png?v=1679930201", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT042_BLANK.png?v=1679930201"],
     description: "Introducing our laserable Slate Stone Decor, an exceptional gift for both corporate and personal occasions. Please note that as these are authentic slate stones, each piece may slightly vary in shape and color, rendering them unique and one-of-a-kind.",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -484,7 +488,7 @@ const baseProducts: Product[] = [
     slug: "stllc-slt078r",
     name: "Replacement Coasters for SLT078",
     price: 1499,
-    stripePriceId: "price_1TP0y9HYoNGH7Wzg6R7HJ7NZ",
+    stripePriceId: "price_1UgnmcHGKT8CyW9Rtg7yQ4oS",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT078R.jpg?v=1679719432"],
     description: "Replacement coaster for SLT078",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -497,7 +501,7 @@ const baseProducts: Product[] = [
     slug: "stllc-slt080",
     name: "Round Acacia Wood/Slate Serving Board with Handle - 10 1/2\" x 14 1/2\"",
     price: 2996,
-    stripePriceId: "price_1TP0yAHYoNGH7Wzg0UpRaZeJ",
+    stripePriceId: "price_1UgnmdHGKT8CyW9RqIlIgQhP",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT080.jpg?v=1679674756"],
     description: "This exquisite cutting board, crafted from high-quality Acacia wood and slate, is available for customization to meet your specific preferences. The board features an ergonomic handle, making it convenient to use for preparing your favorite dishes.",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -510,7 +514,7 @@ const baseProducts: Product[] = [
     slug: "stllc-slt079",
     name: "Round Acacia Wood/Slate Serving Board with Handle - 8 1/4\" x 12 1/4\"",
     price: 2496,
-    stripePriceId: "price_1TP0yAHYoNGH7WzgBNNJ8CrO",
+    stripePriceId: "price_1UgnmfHGKT8CyW9RKqk3pmbL",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT079.png?v=1679719323", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT079_BACK_BLANK.png?v=1679719323", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT079_BLANK.png?v=1679719323"],
     description: "Looking for the perfect wedding or housewarming gift? Look no further than this stunning custom engraved cutting board! Made of beautiful slate and solid Acacia wood, this board is not only a gorgeous addition to any kitchen, but it's also incredibly useful.",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -523,7 +527,7 @@ const baseProducts: Product[] = [
     slug: "stllc-slt051",
     name: "Round Slate Decor with Foam Pads - 11 3/4\"",
     price: 1996,
-    stripePriceId: "price_1TP0yBHYoNGH7WzgGYSy4wq7",
+    stripePriceId: "price_1UgnmgHGKT8CyW9RPGg6N2mr",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT051.png?v=1679724043", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT051_ANGLEa_BLANK.png?v=1679724043", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT051_BLANK.png?v=1679724043"],
     description: "Introducing our Laserable Slate Stone Decor piece, the perfect gift for any occasion! Whether you're looking for a unique corporate gift or a personalized present for a loved one, this slate stone decor piece is sure to impress.",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -536,7 +540,7 @@ const baseProducts: Product[] = [
     slug: "slate-coaster-square-round",
     name: "Slate Coaster - Square / Round",
     price: 499,
-    stripePriceId: "price_1TP0yCHYoNGH7WzgmSbcSRq3",
+    stripePriceId: "price_1UgnmhHGKT8CyW9RI5sc2qy4",
     images: ["https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT002.png?v=1679948154", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT002_KNIGHTS.png?v=1679948154", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT001_0bf82dfe-270d-498d-8923-506a91070a81.png?v=1679948154", "https://cdn.shopify.com/s/files/1/0459/7586/3459/products/SLT001_WOLF.png?v=1679948154"],
     description: "Looking for a unique and customizable gift idea for your next corporate event or special occasion? Check out our laserable slate stone decor pieces! Each piece is made of real slate, ensuring that no two are exactly alike.",
     details: ["Custom laser engraved in St. Louis, MO", "Veteran-owned small business", "Garage workshop \u2014 full customer satisfaction guarantee", "Fast turnaround \u2014 ships within days"],
@@ -548,7 +552,9 @@ const baseProducts: Product[] = [
 ];
 
 export const products: Product[] = baseProducts.map((product) => {
-  const normalizedProduct = normalizeShopCategory(product);
+  const normalizedProduct = normalizeShopCategory(
+    applyStLouisStripePrices(product),
+  );
 
   if (!featuredProductSlugs.has(normalizedProduct.slug)) {
     return normalizedProduct;
