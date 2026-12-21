@@ -9,7 +9,7 @@ import { createPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = createPageMetadata({
   title: "Shipping Policy",
   description:
-    "Shipping details for St. Louis Creations - where we ship from, carriers, transit times, and more.",
+    "Shipping details for St. Louis Creations: where we ship from, carriers, transit times, and more.",
   path: "/shipping",
 });
 
@@ -47,10 +47,11 @@ export default function ShippingPage() {
             Where We Ship From
           </h2>
           <p className="text-muted leading-relaxed mb-4">
-            All orders ship from:{" "}
+            All orders ship from our studio in{" "}
             <span className="font-semibold text-text">
-              903 Southern Hills Court, Eureka, MO 63025
+              {businessFacts.location.studio}
             </span>
+            .
           </p>
           <p className="text-muted leading-relaxed">
             <strong>Currently, we only ship within the United States.</strong> We
@@ -109,7 +110,7 @@ export default function ShippingPage() {
           </h2>
           <p className="text-muted leading-relaxed">
             We ship to the address you provide at checkout. Make sure it&apos;s
-            correct — we&apos;re not responsible for packages delivered to an
+            correct. We&apos;re not responsible for packages delivered to an
             incorrect address you entered.
           </p>
         </FadeUpSection>
@@ -163,9 +164,8 @@ export default function ShippingPage() {
               </a>
             </p>
             <p>
-              <span className="font-semibold text-text">Mail:</span> St. Louis
-              Creations, 903 Southern Hills Court, Eureka, MO 63025, United
-              States
+              <span className="font-semibold text-text">Location:</span>{" "}
+              {businessFacts.location.studio}
             </p>
           </div>
           <GlowButton href="/contact" variant="primary">

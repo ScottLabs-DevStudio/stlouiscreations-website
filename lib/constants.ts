@@ -179,6 +179,8 @@ export const contactLinks = {
 export const businessFacts = {
   location: {
     label: "St. Louis, MO",
+    /** Public studio location wording. Never publish a street address. */
+    studio: "Eureka, MO, in the St. Louis Metro",
     locality: "St. Louis",
     region: "MO",
     country: "US",
