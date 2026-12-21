@@ -281,9 +281,8 @@ export default function TermsPage() {
               </a>
             </p>
             <p>
-              <span className="font-semibold text-text">Mail:</span> St. Louis
-              Creations, 903 Southern Hills Court, Eureka, MO 63025, United
-              States
+              <span className="font-semibold text-text">Location:</span>{" "}
+              {businessFacts.location.studio}
             </p>
           </div>
           <GlowButton href="/contact" variant="primary">

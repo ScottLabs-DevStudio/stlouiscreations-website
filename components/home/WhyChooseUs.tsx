@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useInView } from "framer-motion";
+import { useInView, useReducedMotion } from "framer-motion";
 import { valueProps } from "@/lib/constants";
 import FadeUpSection from "@/components/ui/FadeUpSection";
 import SectionLabel from "@/components/ui/SectionLabel";
@@ -10,12 +10,15 @@ import AnimatedHeading from "@/components/ui/AnimatedHeading";
 function CountUp({ target, suffix }: { target: number; suffix: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true, amount: 0.5 });
-  const [count, setCount] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
+  // Start at the real value so server HTML and no-JS readers never see 0.
+  const [count, setCount] = useState(target);
 
   useEffect(() => {
-    if (!isInView) return;
+    if (!isInView || prefersReducedMotion) return;
 
     let start = 0;
+    setCount(0);
     const duration = 2000;
     const increment = target / (duration / 16);
     const timer = setInterval(() => {
@@ -29,7 +32,7 @@ function CountUp({ target, suffix }: { target: number; suffix: string }) {
     }, 16);
 
     return () => clearInterval(timer);
-  }, [isInView, target]);
+  }, [isInView, prefersReducedMotion, target]);
 
   return (
     <span ref={ref} className="font-display text-5xl md:text-6xl font-bold text-primary">

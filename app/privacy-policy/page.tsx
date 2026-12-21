@@ -31,7 +31,7 @@ export default function PrivacyPolicyPage() {
             place an order.
           </p>
           <p className="text-muted/70 mt-4 text-sm">
-            Last updated: May 7, 2026
+            Last updated: December 21, 2026
           </p>
         </FadeUpSection>
 
@@ -75,16 +75,14 @@ export default function PrivacyPolicyPage() {
                 such as your IP address, browser type, device type, pages
                 viewed, referring pages, time zone, approximate location, and
                 how you interact with the site. We collect this information
-                through cookies, pixels, tags, log files, and similar
-                technologies.
+                through cookies, log files, and Google Analytics.
               </p>
               <p className="text-muted leading-relaxed mt-3">
                 <span className="font-semibold text-text">
                   Why we collect it:{" "}
                 </span>
                 to load and secure the website, understand site performance,
-                improve the customer experience, and measure marketing
-                effectiveness.
+                and improve the customer experience.
               </p>
             </div>
 
@@ -179,7 +177,7 @@ export default function PrivacyPolicyPage() {
             <p>
               We share personal information with service providers that help us
               run the business, including website hosting, payment processing,
-              analytics, advertising, email marketing, shipping, fulfillment,
+              analytics, email marketing, shipping, fulfillment,
               customer support, fraud prevention, and other operational
               services.
             </p>
@@ -197,12 +195,14 @@ export default function PrivacyPolicyPage() {
 
         <FadeUpSection className="mb-16">
           <h2 className="font-display text-2xl md:text-3xl font-bold mb-6">
-            Analytics, Advertising, and Cookies
+            Analytics and Cookies
           </h2>
           <div className="space-y-4 text-muted leading-relaxed">
             <p>
-              We use Google Analytics to understand how visitors use the site
-              and to improve site performance and content. You can learn more
+              We use Google Analytics 4 to understand how visitors use the site
+              and to improve site performance and content. It is the only
+              analytics tool on this site, and we do not use advertising
+              pixels. You can learn more
               about how Google uses information at{" "}
               <a
                 href="https://policies.google.com/privacy"
@@ -224,16 +224,9 @@ export default function PrivacyPolicyPage() {
               .
             </p>
             <p>
-              We use Meta Pixel and related Meta advertising tools to measure ad
-              performance, understand interactions with our website, and help
-              show relevant ads on Meta platforms such as Facebook and
-              Instagram. You can manage Meta ad preferences through your Meta or
-              Facebook account settings.
-            </p>
-            <p>
               Cookies and similar technologies help the site remember
               preferences, support cart and checkout functionality, secure the
-              website, measure analytics, and support advertising. Most browsers
+              website, and measure analytics. Most browsers
               let you remove or block cookies through browser settings. Blocking
               cookies may affect how parts of the site work.
             </p>
@@ -332,9 +325,8 @@ export default function PrivacyPolicyPage() {
               </a>
             </p>
             <p>
-              <span className="font-semibold text-text">Mail:</span> St. Louis
-              Creations, 903 Southern Hills Court, Eureka, MO 63025, United
-              States
+              <span className="font-semibold text-text">Location:</span>{" "}
+              {businessFacts.location.studio}
             </p>
           </div>
           <GlowButton href="/contact" variant="primary">

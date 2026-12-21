@@ -1,35 +1,12 @@
-"use client";
-
 import Link from "next/link";
 import FadeUpSection from "@/components/ui/FadeUpSection";
 import SectionLabel from "@/components/ui/SectionLabel";
 import AnimatedHeading from "@/components/ui/AnimatedHeading";
-
-const placeholderPosts = [
-  {
-    slug: "custom-tumblers-bulk-orders",
-    title: "Why Custom Tumblers Are the #1 Corporate Gift",
-    excerpt:
-      "How precision-engraved drinkware turns practical objects into polished brand touchpoints.",
-    date: "2026-03-15",
-  },
-  {
-    slug: "laser-engraving-materials-guide",
-    title: "The Ultimate Guide to Laser Engraving Materials",
-    excerpt:
-      "From acrylic to stone, choosing the right surface changes the final product before production starts.",
-    date: "2026-03-01",
-  },
-  {
-    slug: "sports-awards-season",
-    title: "Getting Ready for Awards Season: A Planning Guide",
-    excerpt:
-      "How to plan recognition pieces with the right materials, quantities, proofs, and production timing.",
-    date: "2026-02-15",
-  },
-];
+import { getHomeBlogPreviewPosts } from "@/lib/blog-posts";
 
 export default function BlogPreview() {
+  const posts = getHomeBlogPreviewPosts();
+
   return (
     <section className="py-24 md:py-32 bg-background">
       <div className="max-w-7xl mx-auto px-6">
@@ -51,7 +28,7 @@ export default function BlogPreview() {
         </FadeUpSection>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {placeholderPosts.map((post, i) => (
+          {posts.map((post, i) => (
             <FadeUpSection key={post.slug} delay={i * 0.1}>
               <Link href={`/blog/${post.slug}`} className="group block">
                 <div className="bg-surface border border-white/5 p-8 hover:border-primary/20 transition-all duration-300 h-full">
@@ -60,6 +37,7 @@ export default function BlogPreview() {
                       year: "numeric",
                       month: "long",
                       day: "numeric",
+                      timeZone: "UTC",
                     }).format(new Date(post.date))}
                   </time>
                   <h3 className="font-display text-lg font-bold mt-3 mb-3 group-hover:text-primary transition-colors leading-tight">

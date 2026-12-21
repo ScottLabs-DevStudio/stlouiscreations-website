@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ContactLauncher from "@/components/layout/ContactLauncher";
+import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import { CartProvider } from "@/lib/cart-context";
 import JsonLd from "@/components/seo/JsonLd";
 import { canonicalHost, getSiteJsonLd } from "@/lib/seo";
@@ -71,6 +72,7 @@ export default function RootLayout({
           <Footer />
           <ContactLauncher />
         </CartProvider>
+        <GoogleAnalytics />
       </body>
     </html>
   );

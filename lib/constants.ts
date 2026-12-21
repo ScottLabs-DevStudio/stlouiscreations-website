@@ -14,7 +14,6 @@ export const navLinks = [
   { label: "Catalogs", href: "/catalogs" },
   { label: "Fundraisers", href: "/fundraisers" },
   { label: "Shop", href: "/shop" },
-  { label: "Holiday", href: "/holiday" },
   { label: "About", href: "/about" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
@@ -179,6 +178,8 @@ export const contactLinks = {
 export const businessFacts = {
   location: {
     label: "St. Louis, MO",
+    /** Public studio location wording. Never publish a street address. */
+    studio: "Eureka, MO, in the St. Louis Metro",
     locality: "St. Louis",
     region: "MO",
     country: "US",
