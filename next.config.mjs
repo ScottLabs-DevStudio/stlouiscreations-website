@@ -20,6 +20,11 @@ const nextConfig = {
           "/shop/polar-camel-ltm7201-stainless-steel-20oz-ringneck-tumbler-standard-lid",
         permanent: true,
       },
+      {
+        source: "/holiday",
+        destination: "/shop",
+        permanent: true,
+      },
     ];
   },
 };
