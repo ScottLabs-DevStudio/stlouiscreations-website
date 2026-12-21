@@ -973,3 +973,12 @@ export function getAllPosts(): BlogPost[] {
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   );
 }
+
+/** The newest real posts for the homepage preview, newest first. */
+export function getHomeBlogPreviewPosts(count = 3): Array<
+  Pick<BlogPost, "slug" | "title" | "excerpt" | "date">
+> {
+  return getAllPosts()
+    .slice(0, count)
+    .map(({ slug, title, excerpt, date }) => ({ slug, title, excerpt, date }));
+}
