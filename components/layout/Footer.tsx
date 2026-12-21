@@ -7,6 +7,7 @@ import {
   siteConfig,
   socialLinks,
 } from "@/lib/constants";
+import { getBrandLinks } from "@/lib/brand-links";
 
 export default function Footer() {
   const policyLinks = [
@@ -17,11 +18,7 @@ export default function Footer() {
     { label: "Contact Us", href: "/contact" },
   ];
 
-  const brandLinks = [
-    { label: "Amazon Store", href: "https://www.amazon.com" },
-    { label: "eBay Store", href: "https://www.ebay.com" },
-    { label: "JDS Direct, LLC", href: "https://stllasercreations.com" },
-  ];
+  const brandLinks = getBrandLinks(process.env.NEXT_PUBLIC_EBAY_STORE_URL);
 
   return (
     <footer className="bg-surface border-t border-white/5">
