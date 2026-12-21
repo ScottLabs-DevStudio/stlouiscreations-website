@@ -8,6 +8,7 @@ import {
   socialLinks,
 } from "@/lib/constants";
 import type { Product } from "@/lib/products";
+import { categories as shopCategories } from "@/lib/shop-navigation";
 
 export const canonicalHost = siteConfig.url;
 
@@ -174,36 +175,89 @@ export function getProductCategoryJsonLd() {
   };
 }
 
+type SchemaAvailability = "InStock" | "MadeToOrder" | "OutOfStock";
+
+function getProductAvailability(product: Product): SchemaAvailability {
+  if (product.status === "draft") return "OutOfStock";
+  if (product.purchaseMode === "quote") return "MadeToOrder";
+  return "InStock";
+}
+
+function getProductOffer(product: Product, url: string) {
+  if (!Number.isFinite(product.price) || product.price <= 0) {
+    return undefined;
+  }
+
+  const price = (product.price / 100).toFixed(2);
+
+  return {
+    "@type": "Offer",
+    url,
+    priceCurrency: "USD",
+    price,
+    // Quote items show "From $X", so the listed price is a starting price.
+    ...(product.purchaseMode === "quote"
+      ? {
+          priceSpecification: {
+            "@type": "PriceSpecification",
+            minPrice: price,
+            priceCurrency: "USD",
+          },
+        }
+      : {}),
+    availability: `https://schema.org/${getProductAvailability(product)}`,
+    seller: {
+      "@id": organizationId,
+    },
+  };
+}
+
+/**
+ * Product page JSON-LD: a `Product` with an `Offer` from the product's own
+ * price, plus a `BreadcrumbList` matching the visible Shop / category /
+ * product trail. Products without a positive price get no `Offer`.
+ */
 export function getProductJsonLd(product: Product) {
+  const url = absoluteUrl(`/shop/${product.slug}`);
   const image = product.images[0]?.startsWith("http")
     ? product.images[0]
     : absoluteUrl(product.images[0] ?? "/og-image.png");
-  const hasPublicPrice = product.price > 0 && product.purchaseMode !== "quote";
+  const categoryLabel =
+    shopCategories.find((category) => category.slug === product.category)?.label ??
+    product.category;
+  const offers = getProductOffer(product, url);
 
   return {
     "@context": "https://schema.org",
-    "@type": "Product",
-    "@id": `${absoluteUrl(`/shop/${product.slug}`)}#product`,
-    name: product.name,
-    description: product.description,
-    image,
-    sku: product.supplierSku ?? product.slug,
-    brand: {
-      "@id": organizationId,
-    },
-    category: product.category,
-    offers: hasPublicPrice
-      ? {
-          "@type": "Offer",
-          url: absoluteUrl(`/shop/${product.slug}`),
-          priceCurrency: "USD",
-          price: (product.price / 100).toFixed(2),
-          availability: "https://schema.org/InStock",
-          seller: {
-            "@id": organizationId,
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": `${url}#product`,
+        name: product.name,
+        description: product.description,
+        image,
+        sku: product.supplierSku ?? product.slug,
+        brand: {
+          "@id": organizationId,
+        },
+        category: product.category,
+        ...(offers ? { offers } : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Shop", item: absoluteUrl("/shop") },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: categoryLabel,
+            item: absoluteUrl(`/shop?category=${encodeURIComponent(product.category)}`),
           },
-        }
-      : undefined,
+          { "@type": "ListItem", position: 3, name: product.name, item: url },
+        ],
+      },
+    ],
   };
 }
 

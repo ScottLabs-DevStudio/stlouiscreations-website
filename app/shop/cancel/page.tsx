@@ -1,5 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import FadeUpSection from "@/components/ui/FadeUpSection";
+
+export const metadata: Metadata = {
+  title: "Order Cancelled",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default function CancelPage() {
   return (
