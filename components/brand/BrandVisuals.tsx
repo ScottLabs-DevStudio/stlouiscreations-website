@@ -41,45 +41,74 @@ const sourceAssets: Record<BrandSourceKind, { src: string; alt: string }> = {
   },
 };
 
-/** Option A arch logo mark: cobalt tile with a white and gold St. Louis arch. */
-export function ArchMark({ className }: { className?: string }) {
+/** Concept 1 (Precision Hex Shield) renditions built by scripts/generate-brand-assets.mjs. */
+export const hexShieldAssets = {
+  webp: [
+    { src: "/brand/hex-shield-64.webp", width: 54, height: 64 },
+    { src: "/brand/hex-shield-128.webp", width: 108, height: 128 },
+    { src: "/brand/hex-shield-192.webp", width: 162, height: 192 },
+  ],
+  png: { src: "/brand/hex-shield-128.png", width: 108, height: 128 },
+} as const;
+
+const lockupVariants = {
+  header: {
+    mark: "h-11 w-[37px] sm:h-[52px] sm:w-11",
+    sizes: "(min-width: 640px) 44px, 37px",
+    name: "text-[19px] sm:text-[22px]",
+    descriptor: false,
+  },
+  footer: {
+    mark: "h-16 w-[54px]",
+    sizes: "54px",
+    name: "text-xl",
+    descriptor: true,
+  },
+} as const;
+
+/** Decorative Concept 1 shield: WebP at 1x to 3x with a PNG fallback. */
+function HexShieldMark({ className, sizes }: { className: string; sizes: string }) {
+  const { webp, png } = hexShieldAssets;
   return (
-    <svg
-      viewBox="0 0 40 40"
-      aria-hidden="true"
-      className={cn("h-10 w-10 flex-none", className)}
-    >
-      <rect width="40" height="40" rx="11" fill="#2563EB" />
-      <path
-        d="M10 31V20a10 10 0 0 1 20 0v11"
-        fill="none"
-        stroke="#FFFFFF"
-        strokeWidth="3.4"
-        strokeLinecap="round"
+    <picture className="flex-none">
+      <source
+        type="image/webp"
+        srcSet={webp.map((asset) => `${asset.src} ${asset.width}w`).join(", ")}
+        sizes={sizes}
       />
-      <path
-        d="M15.5 31v-10.5a4.5 4.5 0 0 1 9 0V31"
-        fill="none"
-        stroke="#F59E0B"
-        strokeWidth="3"
-        strokeLinecap="round"
+      {/* eslint-disable-next-line @next/next/no-img-element -- next/image cannot emit a <picture> PNG fallback */}
+      <img
+        src={png.src}
+        width={png.width}
+        height={png.height}
+        alt=""
+        decoding="async"
+        className={cn("block object-contain drop-shadow-[0_2px_3px_rgba(15,23,42,0.18)]", className)}
       />
-    </svg>
+    </picture>
   );
 }
 
-/** Arch mark plus the "St. Louis Creations" wordmark and positioning line. */
-export function BrandLockup({ className }: { className?: string }) {
+/** Concept 1 shield plus the "St. Louis Creations" wordmark; the footer adds the positioning line. */
+export function BrandLockup({ variant }: { variant: keyof typeof lockupVariants }) {
+  const style = lockupVariants[variant];
   return (
-    <span className={cn("flex items-center gap-3", className)}>
-      <ArchMark />
+    <span className="flex items-center gap-2.5 sm:gap-3">
+      <HexShieldMark className={style.mark} sizes={style.sizes} />
       <span className="flex flex-col leading-tight">
-        <strong className="font-display text-lg font-extrabold tracking-tight text-text">
+        <strong
+          className={cn(
+            "whitespace-nowrap font-display font-extrabold tracking-[-0.03em] text-text",
+            style.name
+          )}
+        >
           {siteConfig.name}
         </strong>
-        <small className="mt-0.5 text-xs font-medium text-muted">
-          {siteConfig.descriptor}
-        </small>
+        {style.descriptor ? (
+          <small className="mt-0.5 text-xs font-medium text-muted">
+            {siteConfig.descriptor}
+          </small>
+        ) : null}
       </span>
     </span>
   );

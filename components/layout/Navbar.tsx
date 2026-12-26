@@ -19,7 +19,7 @@ export default function Navbar() {
       <header className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/95 backdrop-blur">
         <nav className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
           <Link href="/" aria-label={`${siteConfig.name} home`}>
-            <BrandLockup />
+            <BrandLockup variant="header" />
           </Link>
 
           {/* Desktop Nav */}

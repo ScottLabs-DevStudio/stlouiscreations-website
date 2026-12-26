@@ -25,7 +25,7 @@ export default function Footer() {
           {/* Brand */}
           <div>
             <Link href="/" aria-label={`${siteConfig.name} home`}>
-              <BrandLockup />
+              <BrandLockup variant="footer" />
             </Link>
             <p className="font-body italic text-sm text-muted mt-5">
               {siteConfig.tagline}

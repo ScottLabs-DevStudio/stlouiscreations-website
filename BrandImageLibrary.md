@@ -23,8 +23,7 @@ public/
   og-image.png
   brand/
     README.md
-    logo.png
-    logo-original.png
+    hex-shield-*.webp / hex-shield-*.png  (generated)
     masters/
     website/
     facebook/
@@ -126,13 +125,16 @@ Use a Hybrid Brand Library approach:
 - Human presence is welcome, but keep people anonymous or secondary unless specifically requested.
 - Avoid distorted hands, clutter, fake readable UI text, and generic stock-photo energy.
 
+## Logo (Concept 1: Precision Hex Shield)
+
+The master is `public/brand/masters/concept-1-precision-hex-shield.png`. Run `node scripts/generate-brand-assets.mjs` to rebuild the navbar and footer renditions, the JSON-LD logo (`hex-shield-512.png`), `app/icon.png`, `app/apple-icon.png`, `public/favicon.ico`, `public/og-image.png`, and the hero photo (`public/images/brand/hero-studio-daylight.webp`, from `masters/hero-studio-daylight.jpg`).
+
 ## Folder Structure
 
 ```text
 public/brand/
   README.md
-  logo.png
-  logo-original.png
+  hex-shield-*.webp / hex-shield-*.png  (generated)
   masters/
   website/
   facebook/
@@ -218,8 +220,13 @@ Generate a clean, photoreal, premium, overlay-safe asset that feels connected to
 
 ```text
 public/brand/README.md
-public/brand/logo-original.png
-public/brand/logo.png
+public/brand/hex-shield-64.webp
+public/brand/hex-shield-128.webp
+public/brand/hex-shield-128.png
+public/brand/hex-shield-192.webp
+public/brand/hex-shield-512.png
+public/brand/masters/concept-1-precision-hex-shield.png
+public/brand/masters/hero-studio-daylight.jpg
 public/brand/masters/profile-stamp.png
 public/brand/masters/profile-stamp-3d-printing.png
 public/brand/masters/profile-stamp-combined.png
@@ -243,6 +250,6 @@ public/brand/x/.gitkeep
 Brand-relevant site imagery currently outside the generated brand library:
 
 ```text
-public/images/brand/hero-fabrication-studio.png
+public/images/brand/hero-studio-daylight.webp
 public/og-image.png
 ```
