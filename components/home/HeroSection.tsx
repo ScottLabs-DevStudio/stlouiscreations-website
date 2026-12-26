@@ -1,90 +1,64 @@
-"use client";
-
-import Image from "next/image";
 import GlowButton from "@/components/ui/GlowButton";
-import ScrollIndicator from "@/components/ui/ScrollIndicator";
+import HeroIllustration from "@/components/home/HeroIllustration";
+
+const heroPoints = [
+  "Proof before production",
+  "8 material families",
+  "Serving the St. Louis Metro",
+];
 
 export default function HeroSection() {
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden bg-background">
-      <Image
-        src="/brand/masters/source-family-studio-precision.png"
-        alt="St. Louis Creations fabrication studio visual with precision materials and maker tools"
-        fill
-        priority
-        className="object-cover object-center"
-        sizes="100vw"
-      />
-      <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-background/10" />
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/35" />
-      <div
-        className="absolute inset-0 opacity-[0.04]"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)",
-          backgroundSize: "80px 80px",
-        }}
-      />
+    <section className="relative overflow-hidden bg-background pt-32 pb-20 md:pt-36 md:pb-24">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="min-w-0">
+            <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-tint px-4 py-2 text-[13.5px] font-semibold text-text">
+              <span className="h-2 w-2 flex-none rounded-full bg-secondary" aria-hidden="true" />
+              Corporate Gifts, Fundraisers, and Bulk Orders
+            </p>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 w-full pt-20">
-        <div className="w-full max-w-[calc(100vw-3rem)] sm:max-w-3xl min-w-0">
-        {/* Eyebrow */}
-        <p
-          className="max-w-full text-primary text-[11px] sm:text-xs font-display uppercase tracking-[0.16em] sm:tracking-[0.28em] mb-6 break-words"
-        >
-          St. Louis &bull; Digital Fabrication Studio
-        </p>
+            <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-text sm:text-5xl lg:text-[3.6rem]">
+              Laser Engraving for{" "}
+              <span className="box-decoration-clone bg-[linear-gradient(transparent_64%,rgba(245,158,11,0.28)_64%,rgba(245,158,11,0.28)_92%,transparent_92%)] text-primary">
+                Corporate Gifts and Fundraisers
+              </span>{" "}
+              in St. Louis
+            </h1>
 
-        <h1 className="max-w-[calc(100vw-3rem)] font-display text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.02] text-left">
-          <span className="block">Local Craft.</span>
-          <span className="block">Real Materials.</span>
-          <span className="block">Studio Precision.</span>
-        </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
+              St. Louis Creations produces engraved corporate gifts, fundraiser
+              products, and bulk orders for businesses and organizations across
+              St. Louis, MO / St. Louis Metro. Send your artwork and quantities,
+              approve the proof, and we handle the production.
+            </p>
 
-        {/* Subheading */}
-        <p className="mt-8 block w-full max-w-[20rem] text-muted text-lg leading-relaxed sm:hidden">
-          <span className="block">Precision laser engraving,</span>
-          <span className="block">additive manufacturing,</span>
-          <span className="block">and custom production for physical ideas.</span>
-        </p>
-        <p
-          className="mt-8 hidden w-full sm:block sm:max-w-2xl text-muted text-lg md:text-xl leading-relaxed break-words"
-        >
-          Precision laser engraving, additive manufacturing, and custom
-          production for brands, creators, and innovators turning digital
-          concepts into physical form.
-        </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <GlowButton href="/contact" variant="primary">
+                Start a Quote
+              </GlowButton>
+              <GlowButton href="/shop" variant="outline">
+                Browse the Shop
+              </GlowButton>
+            </div>
 
-        <div
-          className="mt-8 grid w-full max-w-[calc(100vw-3rem)] grid-cols-1 sm:grid-cols-3 gap-3 sm:max-w-2xl"
-        >
-          {["Prototype to Production", "Industrial & Artistic Fabrication", "Crafted With Digital Precision"].map(
-            (item) => (
-              <span
-                key={item}
-                className="min-w-0 border border-white/10 bg-background/50 px-4 py-3 text-[11px] sm:text-xs font-display uppercase tracking-wider text-text/80 backdrop-blur break-words"
-              >
-                {item}
-              </span>
-            )
-          )}
-        </div>
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
+              {heroPoints.map((point) => (
+                <li key={point} className="flex items-center gap-2 text-sm font-semibold text-text">
+                  <svg viewBox="0 0 24 24" className="h-4 w-4 flex-none" fill="none" stroke="#047857" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m5 12 5 5L20 7" />
+                  </svg>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
 
-        {/* CTAs */}
-        <div
-          className="mt-10 flex flex-col sm:flex-row gap-4"
-        >
-          <GlowButton href="/contact" variant="primary">
-            Engineer a Project
-          </GlowButton>
-          <GlowButton href="/shop" variant="outline">
-            Explore Products
-          </GlowButton>
-        </div>
+          <div className="mx-auto w-full max-w-xl lg:max-w-none">
+            <HeroIllustration />
+          </div>
         </div>
       </div>
-
-      <ScrollIndicator />
     </section>
   );
 }

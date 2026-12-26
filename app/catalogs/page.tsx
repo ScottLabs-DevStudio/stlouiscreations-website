@@ -1,53 +1,55 @@
 import { Metadata } from "next";
-import Link from "next/link";
 import FadeUpSection from "@/components/ui/FadeUpSection";
 import GlowButton from "@/components/ui/GlowButton";
+import TextLink from "@/components/ui/TextLink";
+import CtaPanel from "@/components/ui/CtaPanel";
 import { StampedPageHero } from "@/components/brand/BrandVisuals";
+import { siteConfig } from "@/lib/constants";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Catalogs",
+  title: "Corporate Gift and Award Catalogs",
   description:
-    "Browse product catalogs for engravable awards, drinkware, crystal, glass, leatherette gifts, personalized products, and corporate fabrication projects.",
+    "Browse bulk order catalogs from St. Louis Creations: drinkware, sports and corporate awards, crystal and glass, leatherette, and personalized gifts.",
   path: "/catalogs",
   keywords: [
-    "engraving catalogs",
+    "corporate gift catalogs",
     "award catalogs",
     "drinkware catalogs",
-    "corporate gifts",
-    "personalized gifts",
+    "fundraiser product catalogs",
+    "bulk order catalogs",
   ],
 });
 
 const catalogs = [
   {
     title: "Sports Awards",
-    description: "Awards, plaques, medals, and recognition pieces for teams, leagues, schools, and events.",
+    description: "Awards, plaques, medals, and recognition pieces for teams, leagues, schools, and events, with team names and sponsor marks.",
     href: "https://online.flippingbook.com/view/74396436/",
   },
   {
     title: "Drinkware",
-    description: "Tumblers, mugs, bottles, and drinkware options that can be personalized or branded.",
+    description: "Tumblers, mugs, and bottles for corporate gifts and fundraiser product lines, with a company logo, team name, or sponsor mark.",
     href: "https://premierdrinkware.com",
   },
   {
     title: "Crystal & Glass",
-    description: "Premium crystal and glass awards for recognition, milestones, and corporate gifting.",
+    description: "Crystal and glass awards for recognition, milestones, retirements, and corporate gifting.",
     href: "https://premiercrystal.com",
   },
   {
     title: "Leatherette Gifts",
-    description: "Leatherette portfolios, journals, accessories, and personalized gift items.",
+    description: "Leatherette portfolios, journals, and accessories for employee gifts and volunteer appreciation, personalized with a name or logo.",
     href: "https://premierleathergifts.com",
   },
   {
     title: "Personalized Gifts",
-    description: "Wedding, family, home, and special occasion gifts ready for custom engraving.",
+    description: "Gifts personalized with names, dates, and messages, including donor gifts and recognition pieces for a group.",
     href: "https://premierpersonalizedgifts.com",
   },
   {
     title: "Corporate Awards",
-    description: "Business awards, executive gifts, plaques, and recognition products.",
+    description: "Business awards, executive gifts, plaques, and recognition products for annual programs and repeat orders.",
     href: "https://premiercorporateawards.com",
   },
 ];
@@ -57,16 +59,19 @@ export default function CatalogsPage() {
     <div className="min-h-screen pt-32 pb-24 bg-background">
       <div className="max-w-7xl mx-auto px-6">
         <StampedPageHero
-          label="Product Sourcebooks"
-          heading="Source the Right Object, Then Make It Yours"
+          label="Product Catalogs"
+          heading="Catalogs for Corporate Gifts, Awards, and Fundraisers"
           source="local-maker"
-          visualLabel="Sourced + Finished"
-          visualCaption="Start with the right physical object, then finish it with engraving, personalization, and production polish."
+          visualLabel="Proof Before Production"
+          visualCaption={siteConfig.serviceArea}
         >
           <p>
-            These catalogs help identify awards, drinkware, leatherette,
-            crystal, glass, and corporate products we can source, engrave,
-            personalize, and produce for a finished brand experience.
+            These six catalogs group awards, drinkware, crystal, glass,
+            leatherette, and gift products that St. Louis Creations can source
+            and engrave for corporate buyers, fundraiser organizers, and event
+            planners. Pick your items, set your quantities, and send the details
+            through the quote form. Each order is confirmed with a proof before
+            production.
           </p>
         </StampedPageHero>
 
@@ -77,18 +82,18 @@ export default function CatalogsPage() {
                 href={catalog.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group block h-full bg-surface border border-white/5 hover:border-primary/40 p-7 transition-colors"
+                className="group block h-full rounded-card border border-border bg-background p-7 shadow-card transition-colors hover:border-primary"
               >
-                <span className="text-primary text-xs font-display uppercase tracking-[0.2em]">
+                <span className="text-primary text-xs font-display font-extrabold uppercase tracking-[0.12em]">
                   Catalog {String(index + 1).padStart(2, "0")}
                 </span>
-                <h2 className="font-display text-2xl font-bold mt-4 group-hover:text-primary transition-colors">
+                <h2 className="font-display text-2xl font-extrabold mt-4 group-hover:text-primary transition-colors">
                   {catalog.title}
                 </h2>
                 <p className="text-muted text-sm leading-relaxed mt-4">
                   {catalog.description}
                 </p>
-                <p className="text-xs uppercase tracking-wider text-text mt-8">
+                <p className="mt-8 font-display text-sm font-bold text-primary">
                   Open Catalog
                 </p>
               </a>
@@ -96,31 +101,38 @@ export default function CatalogsPage() {
           ))}
         </div>
 
-        <FadeUpSection className="mt-20 bg-surface border border-white/5 p-8 md:p-12">
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-8 items-center">
-            <div>
-              <h2 className="font-display text-2xl md:text-3xl font-bold">
-                Found something you like?
-              </h2>
-              <p className="text-muted leading-relaxed mt-4 max-w-2xl">
-                Send the item name, quantity, artwork, fabrication details, and
-                deadline. We&apos;ll confirm availability, pricing, and the best
-                customization path.
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3">
+        <FadeUpSection className="mt-16 rounded-card border border-border bg-surface p-8 md:p-10">
+          <p className="text-lg leading-relaxed text-muted">
+            Many items in these catalogs can carry a name, logo, or sponsor mark.
+            For how artwork and proofs work on bulk orders, see our{" "}
+            <TextLink href="/services#engraving">laser engraving services in St. Louis</TextLink>.
+          </p>
+          <p className="mt-4 text-lg leading-relaxed text-muted">
+            Prefer to browse individual items first? Visit{" "}
+            <TextLink href="/shop">the shop</TextLink>.
+          </p>
+        </FadeUpSection>
+
+        <CtaPanel
+          className="mt-16"
+          heading="Found something you like?"
+          actions={
+            <>
               <GlowButton href="/contact" variant="primary">
                 Request Catalog Quote
               </GlowButton>
-              <Link
-                href="/shop"
-                className="inline-flex items-center justify-center px-6 py-3 border border-white/10 text-text font-display text-xs uppercase tracking-wider hover:border-primary/50 transition-colors"
-              >
+              <GlowButton href="/shop" variant="outline">
                 Shop Products
-              </Link>
-            </div>
-          </div>
-        </FadeUpSection>
+              </GlowButton>
+            </>
+          }
+        >
+          <p>
+            Send the item name, quantity, artwork, personalization details, and
+            deadline. We&apos;ll confirm availability, pricing, and the best way
+            to personalize it.
+          </p>
+        </CtaPanel>
       </div>
     </div>
   );

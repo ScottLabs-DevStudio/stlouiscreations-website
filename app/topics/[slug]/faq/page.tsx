@@ -65,7 +65,7 @@ export default function TopicFaqPage({ params }: PageProps) {
           {faq.questions.map((item) => (
             <FadeUpSection
               key={item.q}
-              className="bg-surface border border-white/5 p-6"
+              className="rounded-card bg-surface border border-border p-6"
             >
               <h2 className="font-display text-2xl font-bold">{item.q}</h2>
               <p className="text-muted leading-relaxed mt-4">{item.a}</p>

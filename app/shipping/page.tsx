@@ -88,7 +88,7 @@ export default function ShippingPage() {
             {carriers.map((carrier) => (
               <div
                 key={carrier.name}
-                className="bg-surface border border-white/5 p-6"
+                className="rounded-card bg-surface border border-border p-6"
               >
                 <h3 className="font-display text-lg font-bold text-primary mb-2">
                   {carrier.name}

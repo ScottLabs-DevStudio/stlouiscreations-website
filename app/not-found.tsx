@@ -11,7 +11,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/"
-          className="inline-flex items-center px-8 py-4 bg-primary text-white font-display text-xs uppercase tracking-wider font-bold hover:shadow-glow transition-shadow"
+          className="inline-flex items-center px-8 py-4 rounded-button bg-primary text-white font-display text-base font-bold shadow-cta hover:bg-primary-hover transition-colors"
         >
           Back to Home
         </Link>

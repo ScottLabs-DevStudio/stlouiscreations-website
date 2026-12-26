@@ -3,17 +3,18 @@ import Link from "next/link";
 import FadeUpSection from "@/components/ui/FadeUpSection";
 import { StampedPageHero } from "@/components/brand/BrandVisuals";
 import { getAllPosts } from "@/lib/blog-posts";
+import { siteConfig } from "@/lib/constants";
 import { createPageMetadata } from "@/lib/seo";
 import { topicHubs } from "@/lib/topic-hubs";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Blog",
   description:
-    "Ideas and guides on digital fabrication, laser engraving, materials, branded products, and custom production.",
+    "Ideas and guides on laser engraving, materials, corporate gifts, fundraiser products, and bulk order planning.",
   path: "/blog",
   keywords: [
     "laser engraving guide",
-    "digital fabrication ideas",
+    "corporate gift ideas",
     "custom product planning",
     "engraving materials",
   ],
@@ -30,11 +31,11 @@ export default function BlogPage() {
           heading="Insights & Ideas"
           source="studio-precision"
           visualLabel="Maker Notes"
-          visualCaption="Practical ideas from the overlap of engraving, additive manufacturing, and material craft."
+          visualCaption={siteConfig.serviceArea}
         >
           <p>
-            Ideas for digital fabrication, materials, branded products, and
-            physical concepts worth producing.
+            Ideas for laser engraving, materials, corporate gifts, and
+            fundraiser products.
           </p>
         </StampedPageHero>
 
@@ -44,7 +45,7 @@ export default function BlogPage() {
               <Link
                 key={hub.slug}
                 href={`/topics/${hub.slug}`}
-                className="bg-surface border border-white/5 p-5 hover:border-primary/30 transition-colors"
+                className="rounded-card bg-surface border border-border p-5 hover:border-primary transition-colors"
               >
                 <span className="text-primary text-xs font-display uppercase tracking-[0.2em]">
                   {hub.eyebrow}
@@ -61,7 +62,7 @@ export default function BlogPage() {
           {posts.map((post, i) => (
             <FadeUpSection key={post.slug} delay={i * 0.05}>
               <Link href={`/blog/${post.slug}`} className="group block h-full">
-                <div className="bg-surface border border-white/5 p-8 hover:border-primary/20 transition-all duration-300 h-full flex flex-col">
+                <div className="rounded-card bg-surface border border-border p-8 hover:border-primary transition-all duration-300 h-full flex flex-col">
                   <div className="flex items-center gap-4 text-muted text-xs font-display uppercase tracking-wider mb-4">
                     <time>
                       {new Intl.DateTimeFormat("en-US", {

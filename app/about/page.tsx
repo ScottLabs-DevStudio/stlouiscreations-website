@@ -1,44 +1,45 @@
 import { Metadata } from "next";
-import Image from "next/image";
 import FadeUpSection from "@/components/ui/FadeUpSection";
-import SectionLabel from "@/components/ui/SectionLabel";
 import GlowButton from "@/components/ui/GlowButton";
-import { StampedPageHero } from "@/components/brand/BrandVisuals";
+import CtaPanel from "@/components/ui/CtaPanel";
+import TextLink from "@/components/ui/TextLink";
+import { BrandHeroPanel, StampedPageHero } from "@/components/brand/BrandVisuals";
+import { siteConfig } from "@/lib/constants";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "About",
+  title: "About Our Veteran-Owned Studio",
   description:
-    "St. Louis Creations is a St. Louis digital fabrication studio where creativity, engineering, and advanced manufacturing converge.",
+    "St. Louis Creations is a veteran-owned studio in St. Louis, MO producing corporate gifts, fundraiser products, and bulk engraved orders.",
   path: "/about",
   keywords: [
     "St. Louis Creations",
-    "St. Louis digital fabrication studio",
-    "laser engraving studio",
-    "local maker studio",
+    "veteran-owned business St. Louis",
+    "corporate gifts St. Louis",
+    "fundraiser products St. Louis",
   ],
 });
 
 const values = [
   {
-    title: "Precision-Driven",
+    title: "Proof Before Production",
     description:
-      "Every material, mark, and finish has to serve the final object. We care about repeatability, detail, and usable results.",
+      "You approve the proof before the order is made, so names, spellings, logos, and layout are confirmed first.",
   },
   {
-    title: "Creative",
+    title: "Clear Details",
     description:
-      "We work with people who have ideas, not just purchase orders. The goal is to make the physical result feel intentional.",
+      "Send the product, quantity, artwork, and deadline, and we confirm the fit before production.",
   },
   {
-    title: "Future-Facing",
+    title: "Real Materials",
     description:
-      "Digital files, additive manufacturing, laser systems, and AI-era design workflows all belong in the same studio conversation.",
+      "Acrylic, wood, glass, metal, leather, stone, slate and tile, fabric, and rubber, matched to the use and the budget.",
   },
   {
-    title: "Premium Craft",
+    title: "Built for Quantity",
     description:
-      "We avoid disposable, generic output. Materials, proofs, and production details should create a finished object worth keeping.",
+      "Corporate gift programs, award orders, and fundraiser runs, with names and sponsor details organized from proof to finished order.",
   },
 ];
 
@@ -48,83 +49,78 @@ export default function AboutPage() {
       <div className="max-w-7xl mx-auto px-6">
         <StampedPageHero
           label="About the Studio"
-          heading="A Local Maker Studio With Production Discipline"
+          heading="A Veteran-Owned Studio for Corporate Gifts and Fundraisers in St. Louis"
           source="local-maker"
           visualLabel="Veteran-Owned Studio"
-          visualCaption="Creatively scrappy, totally real, and built around useful physical things."
-          className="mb-24"
+          visualCaption={siteConfig.serviceArea}
+          className="mb-20"
         >
           <p>
-            We combine laser engraving, additive manufacturing, and material
-            craft to turn practical ideas into finished objects.
+            St. Louis Creations is a veteran-owned studio in St. Louis, MO. We
+            produce corporate gifts, fundraiser products, and bulk engraved
+            orders for businesses, schools, teams, and organizations across the
+            St. Louis Metro.
           </p>
         </StampedPageHero>
 
-        {/* Story */}
         <FadeUpSection>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 mb-32">
+          <div className="mb-20 grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
             <div>
-              <h2 className="font-display text-2xl md:text-3xl font-bold mb-6">
+              <h2 className="mb-6 font-display text-3xl font-extrabold tracking-tight md:text-4xl">
                 Our Story
               </h2>
-              <div className="space-y-4 text-muted leading-relaxed">
+              <div className="space-y-4 leading-relaxed text-muted">
                 <p>
-                  St. Louis Creations is a modern digital fabrication studio
-                  built around a simple premise: sophisticated physical products
-                  should be easier to imagine, refine, and produce.
+                  St. Louis Creations works with businesses and groups that need
+                  engraved products in quantity: corporate gifts, awards and
+                  recognition pieces, branded drinkware, donor gifts, and
+                  fundraiser products.
                 </p>
                 <p>
-                  We bring together precision laser engraving, additive
-                  manufacturing, material knowledge, and custom production for
-                  brands, creators, groups, and innovators who need ideas
-                  translated into tangible form.
+                  You send the artwork, product or material, quantity, and
+                  deadline. We prepare a proof, you approve it, and the order
+                  goes into production. The goal on every order is the same: a
+                  finished product that matches what you approved.
+                </p>
+                <p className="font-display font-bold italic text-text">
+                  {siteConfig.tagline}
                 </p>
                 <p>
-                  The work can be a prototype, a corporate gift, a recognition
-                  piece, a fundraiser product, or a small-batch production run.
-                  The standard stays the same: technical discipline, creative
-                  polish, and a finished object with purpose.
+                  Most of what we produce carries a name, a logo, or a message.
+                  Our{" "}
+                  <TextLink href="/services#engraving">
+                    laser engraving, marking, and etching services
+                  </TextLink>{" "}
+                  page explains how that work fits corporate, fundraiser, and
+                  bulk orders.
                 </p>
               </div>
             </div>
 
-            <div className="relative overflow-hidden border border-white/5 bg-surface aspect-[4/3]">
-              <Image
-                src="/images/brand/hero-fabrication-studio.png"
-                alt="Dark digital fabrication studio with laser equipment and precision materials"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
-              <div className="absolute bottom-6 left-6 right-6">
-                <p className="text-primary text-xs font-display uppercase tracking-[0.22em]">
-                  Local Craft. Real Materials. Studio Precision.
-                </p>
-              </div>
-            </div>
+            <BrandHeroPanel
+              source="material-craft"
+              label="St. Louis, MO"
+              caption={siteConfig.tagline}
+              className="sm:aspect-[4/3]"
+            />
           </div>
         </FadeUpSection>
 
-        {/* Values */}
-        <FadeUpSection className="mb-32">
-          <div className="text-center mb-16">
-            <SectionLabel>Our Values</SectionLabel>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mt-4">
-              What the Brand Stands For
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <FadeUpSection className="mb-20">
+          <h2 className="mb-10 text-center font-display text-3xl font-extrabold tracking-tight md:text-4xl">
+            What the Brand Stands For
+          </h2>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {values.map((value, i) => (
               <FadeUpSection key={value.title} delay={i * 0.1}>
-                <div className="bg-surface border border-white/5 p-8">
-                  <span className="text-primary font-display text-4xl font-bold">
-                    0{i + 1}
+                <div className="h-full rounded-card border border-border bg-surface p-7">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-tint font-display text-lg font-extrabold text-primary">
+                    {i + 1}
                   </span>
-                  <h3 className="font-display text-lg font-bold mt-4 mb-3">
+                  <h3 className="mb-3 mt-4 font-display text-lg font-extrabold">
                     {value.title}
                   </h3>
-                  <p className="text-muted text-sm leading-relaxed">
+                  <p className="text-[15px] leading-relaxed text-muted">
                     {value.description}
                   </p>
                 </div>
@@ -133,19 +129,19 @@ export default function AboutPage() {
           </div>
         </FadeUpSection>
 
-        {/* CTA */}
-        <FadeUpSection className="text-center">
-          <h2 className="font-display text-3xl md:text-4xl font-bold mb-6">
-            Let&apos;s Work Together
-          </h2>
-          <p className="text-muted max-w-xl mx-auto mb-8">
-            Bring the vision, constraints, and deadline. We&apos;ll help shape
-            the physical result.
+        <CtaPanel
+          heading="Let's Work Together"
+          actions={
+            <GlowButton href="/contact" variant="primary">
+              Get in Touch
+            </GlowButton>
+          }
+        >
+          <p>
+            Planning a corporate gift program, a fundraiser, or a bulk award
+            order? Tell us what you need and when you need it.
           </p>
-          <GlowButton href="/contact" variant="primary">
-            Get in Touch
-          </GlowButton>
-        </FadeUpSection>
+        </CtaPanel>
       </div>
     </div>
   );

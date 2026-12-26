@@ -1,79 +1,67 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { productCategories } from "@/lib/constants";
 import FadeUpSection from "@/components/ui/FadeUpSection";
-import SectionLabel from "@/components/ui/SectionLabel";
 import AnimatedHeading from "@/components/ui/AnimatedHeading";
 
 export default function ProductsSection() {
   return (
-    <section className="py-24 md:py-32 bg-surface">
+    <section className="py-24 md:py-28 bg-surface">
       <div className="max-w-7xl mx-auto px-6">
-        <FadeUpSection className="text-center mb-16">
-          <SectionLabel>Physical Outcomes</SectionLabel>
+        <FadeUpSection className="text-center mb-14">
           <AnimatedHeading
-            text="Built for Modern Brands"
+            text="Corporate Gifts, Awards, and Fundraiser Products"
             as="h2"
-            className="font-display text-3xl md:text-5xl font-bold mt-4"
+            className="font-display text-3xl md:text-[2.5rem] md:leading-tight font-extrabold tracking-tight"
           />
-          <p className="text-muted mt-5 max-w-2xl mx-auto leading-relaxed">
-            From branded merchandise to recognition systems, every product path
-            starts with the intended use, finish, material, and production goal.
-          </p>
         </FadeUpSection>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {productCategories.map((cat, i) => (
             <FadeUpSection key={cat.title} delay={i * 0.08}>
-              <Link href={cat.href}>
-                <motion.div
-                  className="group relative bg-background border border-white/5 overflow-hidden h-64 flex items-end p-6 cursor-pointer"
-                  whileHover={{
-                    scale: 1.03,
-                    boxShadow: "0 0 30px rgba(255,107,0,0.3)",
-                  }}
-                  transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                >
-                  {/* Gradient overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-background via-background/55 to-transparent z-10" />
-
+              <Link
+                href={cat.href}
+                className="group flex h-full flex-col overflow-hidden rounded-card border border-border bg-background shadow-card transition-colors hover:border-primary"
+              >
+                <span className="relative block aspect-[16/10] bg-tint">
                   <Image
                     src={cat.image}
                     alt={`${cat.title} from St. Louis Creations`}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover opacity-70 transition-transform duration-700 group-hover:scale-110"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-
-                  <div className="relative z-20">
-                    <h3 className="font-display text-xl font-bold group-hover:text-primary transition-colors">
-                      {cat.title}
-                    </h3>
-                    <p className="text-muted text-sm mt-2 leading-relaxed">
-                      {cat.description}
-                    </p>
-                  </div>
-                </motion.div>
+                </span>
+                <span className="flex flex-1 flex-col p-6">
+                  <h3 className="font-display text-xl font-extrabold text-text group-hover:text-primary transition-colors">
+                    {cat.title}
+                  </h3>
+                  <span className="mt-2 flex-1 text-[15px] leading-relaxed text-muted">
+                    {cat.description}
+                  </span>
+                  <span className="mt-5 inline-flex items-center gap-1.5 font-display text-sm font-bold text-primary">
+                    {cat.linkLabel}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="h-4 w-4" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                    </svg>
+                  </span>
+                </span>
               </Link>
             </FadeUpSection>
           ))}
         </div>
 
-        <FadeUpSection className="mt-12 border border-white/5 bg-background p-8">
-          <h2 className="font-display text-2xl font-bold">
-            Product categories for branded and local production
+        <FadeUpSection className="mt-10 rounded-card border border-border bg-background p-8 shadow-card">
+          <h2 className="font-display text-2xl font-extrabold">
+            Bulk Corporate Gifts and Fundraiser Items in the St. Louis Metro
           </h2>
           <p className="mt-4 text-muted leading-relaxed">
-            The St. Louis Creations product catalog focuses on customizable
-            drinkware, awards, recognition pieces, corporate gifts, fundraiser
-            products, wood and slate goods, and 3D printed products. Each
-            product path is selected around the intended use, material, finish,
-            artwork, quantity, and deadline so the final object can work as a
-            gift, campaign item, brand touchpoint, prototype, or finished
-            production piece.
+            St. Louis businesses and groups searching for bulk corporate gifts
+            or fundraiser items nearby can order engraved wood, leather, glass,
+            metal, and slate pieces from St. Louis Creations. That covers
+            corporate gifts, awards, drinkware, and fundraiser products, and
+            each order is proofed before production. Not sure which material
+            fits? Ask us when you send your quote request.
           </p>
         </FadeUpSection>
       </div>

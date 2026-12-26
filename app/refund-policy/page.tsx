@@ -41,7 +41,7 @@ export default function RefundPolicyPage() {
             date to reach out about a return.
           </p>
 
-          <div className="bg-surface border border-white/5 p-8 mb-6">
+          <div className="rounded-card bg-surface border border-border p-8 mb-6">
             <h3 className="font-display text-lg font-bold mb-4">
               To be eligible for a return, your item must:
             </h3>
@@ -144,7 +144,7 @@ export default function RefundPolicyPage() {
             Exceptions — What Can&apos;t Be Returned
           </h2>
 
-          <div className="bg-surface border border-white/5 p-8 mb-6">
+          <div className="rounded-card bg-surface border border-border p-8 mb-6">
             <h3 className="font-display text-lg font-bold mb-4">
               Custom or personalized orders
             </h3>
@@ -155,7 +155,7 @@ export default function RefundPolicyPage() {
             </p>
           </div>
 
-          <div className="bg-surface border border-white/5 p-8 mb-6">
+          <div className="rounded-card bg-surface border border-border p-8 mb-6">
             <h3 className="font-display text-lg font-bold mb-4">
               Perishable goods
             </h3>

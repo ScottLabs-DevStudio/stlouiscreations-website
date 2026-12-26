@@ -73,7 +73,7 @@ export default function TopicHubPage({ params }: PageProps) {
           </p>
         </FadeUpSection>
 
-        <FadeUpSection className="mt-12 bg-surface border border-white/5 p-7 md:p-9">
+        <FadeUpSection className="mt-12 rounded-card bg-surface border border-border p-7 md:p-9">
           <h2 className="font-display text-2xl md:text-3xl font-bold">
             What should buyers know about {hub.title}?
           </h2>
@@ -87,7 +87,7 @@ export default function TopicHubPage({ params }: PageProps) {
             {hub.evidenceBlocks.map((block) => (
               <FadeUpSection
                 key={block.title}
-                className="bg-surface border border-white/5 p-7"
+                className="rounded-card bg-surface border border-border p-7"
               >
                 <h2 className="font-display text-2xl font-bold">
                   {block.title}
@@ -97,7 +97,7 @@ export default function TopicHubPage({ params }: PageProps) {
                   {block.facts.map((fact) => (
                     <li
                       key={fact}
-                      className="border border-white/5 bg-background/40 p-4 text-sm text-muted leading-relaxed"
+                      className="border border-border bg-background/40 p-4 text-sm text-muted leading-relaxed"
                     >
                       {fact}
                     </li>
@@ -113,7 +113,7 @@ export default function TopicHubPage({ params }: PageProps) {
             {hub.comparisonTables.map((table) => (
               <FadeUpSection
                 key={table.title}
-                className="bg-surface border border-white/5 p-7"
+                className="rounded-card bg-surface border border-border p-7"
               >
                 <h2 className="font-display text-2xl md:text-3xl font-bold">
                   {table.title}
@@ -124,7 +124,7 @@ export default function TopicHubPage({ params }: PageProps) {
                 <div className="mt-6 overflow-x-auto">
                   <table className="min-w-[760px] w-full border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b border-white/10">
+                      <tr className="border-b border-border">
                         <th className="w-44 py-3 pr-4 text-text font-display">
                           Option
                         </th>
@@ -140,7 +140,7 @@ export default function TopicHubPage({ params }: PageProps) {
                     </thead>
                     <tbody>
                       {table.rows.map((row) => (
-                        <tr key={row.label} className="border-b border-white/5">
+                        <tr key={row.label} className="border-b border-border">
                           <th
                             scope="row"
                             className="align-top py-4 pr-4 text-text font-semibold"
@@ -182,7 +182,7 @@ export default function TopicHubPage({ params }: PageProps) {
                   {section.bullets.map((bullet) => (
                     <li
                       key={bullet}
-                      className="bg-surface border border-white/5 p-4 text-sm text-muted leading-relaxed"
+                      className="rounded-card bg-surface border border-border p-4 text-sm text-muted leading-relaxed"
                     >
                       {bullet}
                     </li>
@@ -202,13 +202,13 @@ export default function TopicHubPage({ params }: PageProps) {
               <>
                 <Link
                   href={`/topics/${hub.slug}/faq`}
-                  className="bg-surface border border-white/5 p-4 text-sm text-primary hover:border-primary/30 transition-colors"
+                  className="rounded-card bg-surface border border-border p-4 text-sm text-primary hover:border-primary transition-colors"
                 >
                   {hub.proofPages.faq.title}
                 </Link>
                 <Link
                   href={`/topics/${hub.slug}/use-case`}
-                  className="bg-surface border border-white/5 p-4 text-sm text-primary hover:border-primary/30 transition-colors"
+                  className="rounded-card bg-surface border border-border p-4 text-sm text-primary hover:border-primary transition-colors"
                 >
                   {hub.proofPages.useCase.title}
                 </Link>
@@ -218,7 +218,7 @@ export default function TopicHubPage({ params }: PageProps) {
               <Link
                 key={link.href}
                 href={link.href}
-                className="bg-surface border border-white/5 p-4 text-sm text-primary hover:border-primary/30 transition-colors"
+                className="rounded-card bg-surface border border-border p-4 text-sm text-primary hover:border-primary transition-colors"
               >
                 {link.label}
               </Link>
@@ -230,7 +230,7 @@ export default function TopicHubPage({ params }: PageProps) {
           <h2 className="font-display text-2xl md:text-3xl font-bold">FAQ</h2>
           <div className="space-y-4 mt-6">
             {hub.faqs.map((faq) => (
-              <div key={faq.q} className="bg-surface border border-white/5 p-5">
+              <div key={faq.q} className="rounded-card bg-surface border border-border p-5">
                 <h3 className="font-display font-bold">{faq.q}</h3>
                 <p className="text-muted leading-relaxed mt-3">{faq.a}</p>
               </div>
@@ -238,7 +238,7 @@ export default function TopicHubPage({ params }: PageProps) {
           </div>
         </FadeUpSection>
 
-        <FadeUpSection className="mt-16 pt-12 border-t border-white/5 text-center">
+        <FadeUpSection className="mt-16 pt-12 border-t border-border text-center">
           <h2 className="font-display text-3xl font-bold mb-4">
             Ready to plan a project?
           </h2>

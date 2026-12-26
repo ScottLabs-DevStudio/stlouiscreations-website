@@ -15,7 +15,7 @@ export default function CartItem({ item }: CartItemProps) {
   return (
     <div className="flex gap-4">
       {/* Thumbnail placeholder */}
-      <div className="w-16 h-16 bg-background flex-shrink-0 flex items-center justify-center border border-white/5">
+      <div className="w-16 h-16 rounded-button bg-tint flex-shrink-0 flex items-center justify-center border border-border">
         <span className="font-display text-sm font-bold text-primary">
           {item.product.name[0]}
         </span>
@@ -25,12 +25,12 @@ export default function CartItem({ item }: CartItemProps) {
         <h3 className="font-display text-sm font-bold leading-tight truncate">
           {item.product.name}
         </h3>
-        <p className="text-primary text-sm mt-1">
+        <p className="text-text font-semibold text-sm mt-1">
           {formatPrice(item.product.price)}
         </p>
 
         <div className="flex items-center gap-3 mt-2">
-          <div className="flex items-center border border-white/10">
+          <div className="flex items-center rounded-button border border-border">
             <button
               onClick={() => updateQty(item.product.slug, item.quantity - 1)}
               className="w-7 h-7 flex items-center justify-center text-muted hover:text-text transition-colors text-sm"
@@ -54,7 +54,7 @@ export default function CartItem({ item }: CartItemProps) {
 
           <button
             onClick={() => removeItem(item.product.slug)}
-            className="text-muted hover:text-red-500 transition-colors text-xs"
+            className="text-muted hover:text-red-700 transition-colors text-xs"
             aria-label="Remove item"
           >
             Remove

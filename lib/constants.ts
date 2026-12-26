@@ -1,10 +1,18 @@
 export const siteConfig = {
   name: "St. Louis Creations",
-  descriptor: "Digital Fabrication Studio",
+  descriptor: "Corporate Gifts and Fundraisers",
   description:
-    "A St. Louis digital fabrication studio for laser engraving, 3D printing, custom awards, branded products, prototypes, and small-batch production.",
+    "St. Louis Creations produces corporate gifts, fundraiser products, and bulk laser engraving orders for businesses, schools, teams, and nonprofits in St. Louis, MO / St. Louis Metro.",
   url: "https://www.stlouiscreations.com",
   tagline: "Local Craft. Real Materials. Studio Precision.",
+  serviceArea: "St. Louis, MO / St. Louis Metro",
+};
+
+/** Homepage title (rendered outside the layout template) and meta description. */
+export const homeMetadata = {
+  title: "St. Louis Laser Engraving: Corporate Gifts & Bulk Orders",
+  description:
+    "Laser Engraving in St. Louis for corporate gifts, fundraisers, and bulk orders. St. Louis Creations serves St. Louis, MO / St. Louis Metro. Start a quote.",
 };
 
 export const navLinks = [
@@ -21,145 +29,113 @@ export const navLinks = [
 
 export const services = [
   {
-    title: "Precision Laser Engraving",
+    title: "Bulk Laser Engraving",
     description:
-      "Permanent, production-ready marks for branded products, awards, materials, and industrial details.",
+      "Names, logos, sponsor marks, and artwork engraved across the full order on wood, leather, glass, metal, slate, acrylic, and more. You approve one proof up front, and the order is produced to match it.",
     icon: "engraving",
     href: "/services#engraving",
+    links: [{ label: "Laser engraving services", href: "/services#engraving" }],
   },
   {
-    title: "Advanced Additive Manufacturing",
+    title: "Fundraiser Products",
     description:
-      "Professional 3D printing for prototypes, fixtures, parts, and small-batch creative production.",
-    icon: "printing",
-    href: "/services#printing",
+      "Engraved products for schools, teams, clubs, nonprofits, and local groups. Choose items and quantities, send artwork and sponsor details, and receive finished pieces ready to sell or distribute.",
+    icon: "fundraiser",
+    href: "/fundraisers",
+    links: [{ label: "Fundraiser products", href: "/fundraisers" }],
   },
   {
-    title: "Custom Design & Production",
+    title: "Corporate Gifts and Awards",
     description:
-      "From concept files to finished goods, we help turn digital ideas into physical reality.",
-    icon: "cutting",
-    href: "/services#production",
+      "Branded drinkware, plaques, trophies, and client gifts for events, recognition, and gifting programs. Pick products from the shop or start with one of our six catalogs.",
+    icon: "gift",
+    href: "/shop?category=corporate",
+    links: [
+      { label: "Shop corporate gifts", href: "/shop?category=corporate" },
+      { label: "Browse the catalogs", href: "/catalogs" },
+    ],
   },
 ];
 
+/** The eight material families. Page copy lives in `lib/material-content.ts`. */
 export const materials = [
-  {
-    slug: "acrylic",
-    name: "Acrylic",
-    description: "Crystal-clear or colored acrylic for awards, signage, and displays.",
-    uses: ["Awards", "Signage", "Displays", "Keychains"],
-    image: "/images/materials/acrylic.png",
-  },
-  {
-    slug: "wood",
-    name: "Wood",
-    description: "Natural wood engraving for a warm, rustic, handcrafted aesthetic.",
-    uses: ["Cutting Boards", "Signs", "Coasters", "Plaques"],
-    image: "/images/materials/wood.png",
-  },
-  {
-    slug: "glass",
-    name: "Glass",
-    description: "Elegant glass etching for corporate gifts and premium awards.",
-    uses: ["Wine Glasses", "Awards", "Vases", "Decanters"],
-    image: "/images/materials/glass.png",
-  },
-  {
-    slug: "metal",
-    name: "Metal",
-    description: "Durable metal engraving for industrial marking and luxury items.",
-    uses: ["Name Plates", "Dog Tags", "Business Cards", "Tools"],
-    image: "/images/materials/metal.png",
-  },
-  {
-    slug: "leather",
-    name: "Leather",
-    description: "Premium leather personalization for wallets, belts, and journals.",
-    uses: ["Wallets", "Journals", "Belts", "Portfolios"],
-    image: "/images/materials/leather.png",
-  },
-  {
-    slug: "stone-slate-tile",
-    name: "Stone",
-    description: "Permanent stone engraving for memorials, tiles, and outdoor markers.",
-    uses: ["Memorials", "Tiles", "Coasters", "Garden Markers"],
-    image: "/images/materials/stone.png",
-  },
-  {
-    slug: "fabric",
-    name: "Fabric",
-    description: "Intricate fabric cutting and marking for textiles and apparel.",
-    uses: ["Patches", "Labels", "Patterns", "Custom Apparel"],
-    image: "/images/materials/fabric.png",
-  },
-  {
-    slug: "rubber",
-    name: "Rubber",
-    description: "Custom rubber stamps and gaskets with precision laser cutting.",
-    uses: ["Stamps", "Gaskets", "Seals", "Mats"],
-    image: "/images/materials/rubber.png",
-  },
+  { slug: "acrylic", name: "Acrylic" },
+  { slug: "wood", name: "Wood" },
+  { slug: "glass", name: "Glass" },
+  { slug: "metal", name: "Metal" },
+  { slug: "leather", name: "Leather" },
+  { slug: "stone-slate-tile", name: "Stone" },
+  { slug: "fabric", name: "Fabric" },
+  { slug: "rubber", name: "Rubber" },
 ];
 
 export const productCategories = [
   {
     title: "Branded Drinkware",
-    description: "Precision-engraved tumblers, mugs, and bottles for launches, teams, events, and client gifts.",
+    description:
+      "Tumblers, mugs, and bottles engraved with a logo or sponsor mark for client gifts, company events, and giveaways.",
     image: "/images/products/polar-camel/ltm7201.png",
     href: "/shop?category=drinkware",
+    linkLabel: "Shop drinkware",
   },
   {
     title: "Wood, Slate & Display Pieces",
-    description: "Premium materials shaped into signage, recognition pieces, home goods, and branded objects.",
+    description:
+      "Coasters, boards, and home goods, plus display pieces for donor gifts, branded decor, and fundraiser sales.",
     image: "/images/materials/wood.png",
     href: "/shop?category=wood-slate",
+    linkLabel: "Shop wood and slate",
   },
   {
     title: "Awards & Recognition",
-    description: "Plaques, trophies, and recognition systems produced with consistent detail and polish.",
+    description:
+      "Plaques and trophies for tournaments, banquets, employee recognition, and sponsor appreciation.",
     image: "/images/products/airflyte/p5473.png",
     href: "/shop?category=awards",
+    linkLabel: "Shop awards",
   },
   {
     title: "Corporate Gifts",
-    description: "Executive gifts and branded merchandise engineered to feel intentional, durable, and refined.",
+    description:
+      "Engraved gifts for clients, employees, and events, produced in bulk with the same design across the order.",
     image: "/images/materials/metal.png",
     href: "/shop?category=corporate",
+    linkLabel: "Shop corporate gifts",
   },
   {
     title: "Fundraiser Products",
-    description: "Useful, customizable products for schools, teams, nonprofits, and community campaigns.",
+    description:
+      "Water bottles, wood and slate gifts, plaques, and medals for school, team, club, and nonprofit fundraisers.",
     image: "/images/products/polar-camel/ltm7253.png",
     href: "/shop?category=fundraiser",
+    linkLabel: "See fundraiser options",
   },
 ];
 
+/** Homepage stats strip. Values are plain text so server HTML never shows a placeholder count. */
 export const valueProps = [
   {
-    number: 3,
-    suffix: "",
-    label: "Fabrication Modes",
-    description: "Laser engraving, additive manufacturing, and custom production under one studio workflow.",
+    label: "8 Material Families",
+    description:
+      "Acrylic, wood, glass, metal, leather, stone, slate and tile, fabric, and rubber",
   },
   {
-    number: 8,
-    suffix: "",
-    label: "Material Families",
-    description: "Acrylic, wood, glass, metal, leather, stone, fabric, and rubber for creative builds.",
+    label: "Corporate and Fundraiser Orders",
+    description: "For businesses, schools, teams, clubs, and nonprofits",
   },
   {
-    number: 24,
-    suffix: "hr",
-    label: "Quote Response",
-    description: "Clear next steps for viable projects, materials, quantities, and deadlines.",
+    label: "Proof Before Production",
+    description: "You approve the proof before the order is made",
   },
   {
-    number: 100,
-    suffix: "%",
-    label: "Custom Direction",
-    description: "Every engagement starts with the intended form, finish, use case, and production goal.",
+    label: "St. Louis, MO",
+    description: "Serving the St. Louis Metro",
   },
+];
+
+/** Footer "Our Brand Online" links. Marketplace store links stay out by policy. */
+export const brandOnlineLinks = [
+  { label: "JDS Direct, LLC", href: "https://stllasercreations.com" },
 ];
 
 export const socialLinks = {
@@ -197,5 +173,5 @@ export const businessFacts = {
     closes: "17:00",
   },
   responseTime:
-    "We respond to fabrication and quote inquiries within 24 hours during business days.",
+    "We respond to quote inquiries within 24 hours during business days.",
 } as const;

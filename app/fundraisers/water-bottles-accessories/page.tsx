@@ -56,7 +56,7 @@ export default function WaterBottleFundraiserPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-[0.8fr_1fr] gap-10">
           <FadeUpSection>
-            <div className="bg-surface border border-white/5 p-8 md:p-10 h-full">
+            <div className="rounded-card bg-surface border border-border p-8 md:p-10 h-full">
               <BrandHeroPanel
                 source="local-maker"
                 label="Fundraiser Ready"
@@ -74,11 +74,11 @@ export default function WaterBottleFundraiserPage() {
               </p>
               <div className="mt-8 flex flex-col sm:flex-row gap-3">
                 <GlowButton href="/contact" variant="primary">
-                  Request Fabrication Pricing
+                  Request Fundraiser Pricing
                 </GlowButton>
                 <Link
                   href="/shop?category=drinkware"
-                  className="inline-flex items-center justify-center px-6 py-3 border border-white/10 text-text font-display text-xs uppercase tracking-wider hover:border-primary/50 transition-colors"
+                  className="inline-flex items-center justify-center px-6 py-3 rounded-button border border-primary bg-background text-primary font-display text-base font-bold hover:bg-tint transition-colors"
                 >
                   Browse Drinkware
                 </Link>
@@ -89,7 +89,7 @@ export default function WaterBottleFundraiserPage() {
           <FadeUpSection delay={0.15}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {items.map((item) => (
-                <div key={item} className="bg-surface border border-white/5 p-6">
+                <div key={item} className="rounded-card bg-surface border border-border p-6">
                   <h3 className="font-display text-lg font-bold">{item}</h3>
                   <p className="text-muted text-sm leading-relaxed mt-3">
                     Customizable options are available for bulk orders and group

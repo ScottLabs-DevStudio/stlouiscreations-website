@@ -44,19 +44,18 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
           <FadeUpSection>
             <div className="space-y-5">
-              <div className="relative flex aspect-square items-center justify-center overflow-hidden border border-primary/15 bg-[radial-gradient(circle_at_50%_24%,rgba(255,107,0,0.18),rgba(255,107,0,0.04)_34%,rgba(6,6,6,0.98)_72%)] shadow-[0_24px_70px_rgba(0,0,0,0.32),inset_0_0_46px_rgba(255,107,0,0.08)]">
-                <div className="absolute inset-5 border border-white/5 bg-black/25" />
+              <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-card border border-border bg-surface shadow-card">
                 {selectedImage ? (
                   <Image
                     src={selectedImage}
                     alt={product.name}
                     fill
                     sizes="(min-width: 1024px) 50vw, 100vw"
-                    className="object-contain p-8 drop-shadow-[0_24px_34px_rgba(0,0,0,0.45)] sm:p-10"
+                    className="object-contain p-8 drop-shadow-[0_18px_26px_rgba(15,23,42,0.14)] sm:p-10"
                   />
                 ) : (
                   <div className="text-center">
-                    <div className="w-32 h-32 mx-auto rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                    <div className="w-32 h-32 mx-auto rounded-full bg-tint flex items-center justify-center mb-4">
                       <span className="font-display text-5xl font-bold text-primary">
                         {product.name[0]}
                       </span>
@@ -79,10 +78,10 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
                           onClick={() => setSelectedImage(image)}
                           aria-label={`View ${product.name} image ${index + 1}`}
                           aria-pressed={isSelected}
-                          className={`relative h-20 w-20 flex-none overflow-hidden border bg-[radial-gradient(circle_at_50%_24%,rgba(255,107,0,0.14),rgba(6,6,6,0.98)_70%)] transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary/50 ${
+                          className={`relative h-20 w-20 flex-none overflow-hidden rounded-button border bg-surface transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary ${
                             isSelected
-                              ? "border-primary shadow-[0_0_18px_rgba(255,107,0,0.25)]"
-                              : "border-white/10"
+                              ? "border-primary ring-2 ring-primary/20"
+                              : "border-border"
                           }`}
                         >
                           <Image
@@ -101,7 +100,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
 
               {product.videos?.[0] && (
                 <video
-                  className="aspect-video w-full border border-white/10 bg-black object-contain shadow-[0_20px_60px_rgba(0,0,0,0.22)]"
+                  className="aspect-video w-full rounded-card border border-border bg-surface object-contain shadow-card"
                   controls
                   loop
                   muted
@@ -118,7 +117,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
           <FadeUpSection delay={0.2}>
             <div>
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-primary text-xs font-display uppercase tracking-wider">
+                <span className="rounded-full bg-tint px-3 py-1 text-xs font-display font-bold uppercase tracking-wider text-primary">
                   {categoryLabel}
                 </span>
                 {product.supplierSku && (
@@ -127,10 +126,10 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
                   </span>
                 )}
               </div>
-              <h1 className="font-display text-3xl md:text-4xl font-bold mt-2 mb-4">
+              <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight mt-4 mb-4">
                 {product.name}
               </h1>
-              <p className="font-display text-3xl font-bold text-primary mb-6">
+              <p className="font-display text-3xl font-extrabold text-text mb-6">
                 {product.purchaseMode === "quote"
                   ? `From ${formatPrice(product.price)}`
                   : formatPrice(product.price)}
@@ -140,7 +139,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
               </p>
 
               <div className="mb-8">
-                <h3 className="font-display text-sm uppercase tracking-wider mb-4">
+                <h3 className="font-display text-sm font-extrabold uppercase tracking-wider mb-4">
                   Details
                 </h3>
                 <ul className="space-y-2">
@@ -155,7 +154,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
                         viewBox="0 0 24 24"
                         strokeWidth={2}
                         stroke="currentColor"
-                        className="w-4 h-4 text-primary flex-shrink-0 mt-0.5"
+                        className="w-4 h-4 text-success-ink flex-shrink-0 mt-0.5"
                       >
                         <path
                           strokeLinecap="round"
@@ -174,7 +173,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
                   {product.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="border border-white/10 px-3 py-1 text-xs text-muted"
+                      className="rounded-full bg-tint px-3 py-1 text-xs font-semibold text-primary"
                     >
                       {tag}
                     </span>

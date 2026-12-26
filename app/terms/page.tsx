@@ -80,7 +80,7 @@ export default function TermsPage() {
           <h2 className="font-display text-2xl md:text-3xl font-bold mb-6">
             Custom Products
           </h2>
-          <div className="bg-surface border border-white/5 p-6 mb-6">
+          <div className="rounded-card bg-surface border border-border p-6 mb-6">
             <p className="text-muted leading-relaxed">
               Because our products are custom engraved, cut, printed, or
               otherwise produced to your specifications,{" "}

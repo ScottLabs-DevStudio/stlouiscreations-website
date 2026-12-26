@@ -162,8 +162,8 @@ export default function JdsImportWidget() {
   }
 
   return (
-    <section className="rounded border border-white/10 bg-surface/90 p-5 shadow-2xl shadow-black/20">
-      <div className="flex flex-col gap-2 border-b border-white/10 pb-5 md:flex-row md:items-end md:justify-between">
+    <section className="rounded rounded-card border border-border bg-surface/90 p-5 shadow-card">
+      <div className="flex flex-col gap-2 border-b border-border pb-5 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="font-display text-xs uppercase tracking-wider text-primary">
             Supplier Import
@@ -173,10 +173,10 @@ export default function JdsImportWidget() {
           </h2>
         </div>
         <div className="flex flex-wrap gap-2 text-xs text-muted">
-          <span className="border border-white/10 px-3 py-2">
+          <span className="border border-border px-3 py-2">
             Preview: {previews.length}
           </span>
-          <span className="border border-white/10 px-3 py-2">
+          <span className="border border-border px-3 py-2">
             Selected: {selectedSkus.size}
           </span>
         </div>
@@ -192,7 +192,7 @@ export default function JdsImportWidget() {
               value={skuInput}
               onChange={(event) => setSkuInput(event.target.value)}
               rows={10}
-              className="mt-2 min-h-56 w-full resize-y border border-white/10 bg-background px-4 py-3 font-mono text-sm text-text outline-none transition-colors placeholder:text-muted focus:border-primary/60"
+              className="mt-2 min-h-56 w-full resize-y rounded-button border border-border bg-background px-4 py-3 font-mono text-sm text-text outline-none transition-colors placeholder:text-muted focus:border-primary/60"
             />
           </label>
 
@@ -204,7 +204,7 @@ export default function JdsImportWidget() {
               <input
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
-                className="mt-2 min-h-11 w-full border border-white/10 bg-background px-3 text-sm text-text outline-none focus:border-primary/60"
+                className="mt-2 min-h-11 w-full rounded-button border border-border bg-background px-3 text-sm text-text outline-none focus:border-primary/60"
               />
             </label>
             <label className="block">
@@ -214,7 +214,7 @@ export default function JdsImportWidget() {
               <input
                 value={subcategory}
                 onChange={(event) => setSubcategory(event.target.value)}
-                className="mt-2 min-h-11 w-full border border-white/10 bg-background px-3 text-sm text-text outline-none focus:border-primary/60"
+                className="mt-2 min-h-11 w-full rounded-button border border-border bg-background px-3 text-sm text-text outline-none focus:border-primary/60"
               />
             </label>
             <label className="block">
@@ -226,7 +226,7 @@ export default function JdsImportWidget() {
                 min={0}
                 value={markupPercent}
                 onChange={(event) => setMarkupPercent(Number(event.target.value))}
-                className="mt-2 min-h-11 w-full border border-white/10 bg-background px-3 text-sm text-text outline-none focus:border-primary/60"
+                className="mt-2 min-h-11 w-full rounded-button border border-border bg-background px-3 text-sm text-text outline-none focus:border-primary/60"
               />
             </label>
             <label className="block">
@@ -238,7 +238,7 @@ export default function JdsImportWidget() {
                 onChange={(event) =>
                   setStatus(event.target.value === "active" ? "active" : "draft")
                 }
-                className="mt-2 min-h-11 w-full border border-white/10 bg-background px-3 text-sm text-text outline-none focus:border-primary/60"
+                className="mt-2 min-h-11 w-full rounded-button border border-border bg-background px-3 text-sm text-text outline-none focus:border-primary/60"
               >
                 <option value="draft">Draft</option>
                 <option value="active">Active</option>
@@ -250,7 +250,7 @@ export default function JdsImportWidget() {
             type="button"
             onClick={previewProducts}
             disabled={isPreviewing}
-            className="min-h-12 w-full bg-primary px-5 font-display text-xs font-bold uppercase tracking-wider text-white transition-opacity hover:shadow-glow-sm disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-12 w-full bg-primary px-5 rounded-button font-display text-sm font-bold text-white transition-opacity hover:shadow-cta disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isPreviewing ? "Previewing..." : "Preview JDS Products"}
           </button>
@@ -262,9 +262,9 @@ export default function JdsImportWidget() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Filter preview"
-              className="min-h-11 border border-white/10 bg-background px-3 text-sm text-text outline-none placeholder:text-muted focus:border-primary/60"
+              className="min-h-11 rounded-button border border-border bg-background px-3 text-sm text-text outline-none placeholder:text-muted focus:border-primary/60"
             />
-            <label className="flex min-h-11 items-center gap-2 border border-white/10 px-3 text-sm text-muted">
+            <label className="flex min-h-11 items-center gap-2 border border-border px-3 text-sm text-muted">
               <input
                 type="checkbox"
                 checked={stockOnly}
@@ -275,7 +275,7 @@ export default function JdsImportWidget() {
             <button
               type="button"
               onClick={selectVisible}
-              className="min-h-11 border border-white/10 px-4 font-display text-xs font-bold uppercase tracking-wider text-text transition-colors hover:border-primary/50"
+              className="min-h-11 border border-border px-4 rounded-button font-display text-sm font-bold text-text transition-colors hover:border-primary"
             >
               Select Visible
             </button>
@@ -301,7 +301,7 @@ export default function JdsImportWidget() {
             </div>
           )}
 
-          <div className="max-h-[620px] overflow-auto border border-white/10">
+          <div className="max-h-[620px] overflow-auto border border-border">
             <table className="w-full min-w-[860px] border-collapse text-left text-sm">
               <thead className="sticky top-0 bg-background text-xs uppercase tracking-wider text-muted">
                 <tr>
@@ -316,7 +316,7 @@ export default function JdsImportWidget() {
               </thead>
               <tbody>
                 {filteredPreviews.map((preview) => (
-                  <tr key={preview.sku} className="border-t border-white/10">
+                  <tr key={preview.sku} className="border-t border-border">
                     <td className="px-3 py-3 align-top">
                       <input
                         type="checkbox"
@@ -362,7 +362,7 @@ export default function JdsImportWidget() {
             type="button"
             onClick={importSelected}
             disabled={isImporting || selectedProducts.length === 0}
-            className="min-h-12 w-full border border-primary bg-primary px-5 font-display text-xs font-bold uppercase tracking-wider text-white transition-opacity hover:shadow-glow-sm disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-12 w-full border border-primary bg-primary px-5 rounded-button font-display text-sm font-bold text-white transition-opacity hover:shadow-cta disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isImporting
               ? "Importing..."
