@@ -99,7 +99,7 @@ function HeroShowcase() {
         icon="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9ZM14 3v6h6M9 15l2 2 4-4"
         className="left-0 top-1 sm:top-2"
       />
-      <span className="absolute right-0 top-3 z-10 flex items-center gap-2 rounded-full bg-primary-hover px-3.5 py-2 font-display text-[12.5px] font-bold text-white shadow-[0_12px_26px_-8px_rgba(29,78,216,0.5)] sm:right-2 sm:top-5 sm:px-[18px] sm:py-2.5 sm:text-sm">
+      <span className="absolute right-3 top-[62px] z-10 flex items-center gap-2 rounded-full bg-primary-hover px-3.5 py-2 font-display text-[12.5px] font-bold text-white shadow-[0_12px_26px_-8px_rgba(29,78,216,0.5)] sm:right-2 sm:top-5 sm:px-[18px] sm:py-2.5 sm:text-sm">
         <span className="h-2 w-2 rounded-full bg-secondary" aria-hidden="true" />
         Bulk Orders
       </span>
