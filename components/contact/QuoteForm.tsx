@@ -49,7 +49,7 @@ export default function QuoteForm() {
   };
 
   const inputClasses =
-    "w-full bg-background border border-white/10 px-4 py-3 text-sm text-text placeholder:text-muted/50 focus:outline-none focus:border-primary transition-colors";
+    "w-full rounded-button bg-background border border-border px-4 py-3 text-sm text-text placeholder:text-muted/50 focus:outline-none focus:border-primary transition-colors";
   const productTypeField = register("productType");
 
   return (
@@ -59,7 +59,7 @@ export default function QuoteForm() {
           key="success"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-surface border border-primary/20 p-12 text-center"
+          className="bg-surface rounded-card border border-border p-12 text-center shadow-card"
         >
           <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-8 h-8 text-primary">
@@ -103,7 +103,7 @@ export default function QuoteForm() {
                 className={cn(inputClasses, errors.name && "border-red-500")}
               />
               {errors.name && (
-                <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>
+                <p className="text-red-700 text-xs mt-1">{errors.name.message}</p>
               )}
             </div>
             <div>
@@ -113,7 +113,7 @@ export default function QuoteForm() {
                 className={cn(inputClasses, errors.company && "border-red-500")}
               />
               {errors.company && (
-                <p className="text-red-500 text-xs mt-1">{errors.company.message}</p>
+                <p className="text-red-700 text-xs mt-1">{errors.company.message}</p>
               )}
             </div>
           </div>
@@ -127,7 +127,7 @@ export default function QuoteForm() {
                 className={cn(inputClasses, errors.email && "border-red-500")}
               />
               {errors.email && (
-                <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>
+                <p className="text-red-700 text-xs mt-1">{errors.email.message}</p>
               )}
             </div>
             <div>
@@ -184,7 +184,7 @@ export default function QuoteForm() {
                 </div>
               </div>
               {errors.productType && (
-                <p className="text-red-500 text-xs mt-1">{errors.productType.message}</p>
+                <p className="text-red-700 text-xs mt-1">{errors.productType.message}</p>
               )}
             </div>
             <div>
@@ -194,7 +194,7 @@ export default function QuoteForm() {
                 className={cn(inputClasses, errors.quantity && "border-red-500")}
               />
               {errors.quantity && (
-                <p className="text-red-500 text-xs mt-1">{errors.quantity.message}</p>
+                <p className="text-red-700 text-xs mt-1">{errors.quantity.message}</p>
               )}
             </div>
           </div>
@@ -202,7 +202,7 @@ export default function QuoteForm() {
           <div>
             <textarea
               {...register("message")}
-            placeholder="Tell us about the idea, material, quantity, deadline, and intended use *"
+            placeholder="Tell us about the product, material, quantity, deadline, and intended use *"
               rows={5}
               className={cn(
                 inputClasses,
@@ -211,12 +211,12 @@ export default function QuoteForm() {
               )}
             />
             {errors.message && (
-              <p className="text-red-500 text-xs mt-1">{errors.message.message}</p>
+              <p className="text-red-700 text-xs mt-1">{errors.message.message}</p>
             )}
           </div>
 
           {status === "error" && (
-            <p className="text-red-500 text-sm">
+            <p className="text-red-700 text-sm">
               Something went wrong. Please try again or email us directly.
             </p>
           )}
@@ -225,9 +225,9 @@ export default function QuoteForm() {
             type="submit"
             disabled={status === "loading"}
             {...analyticsEventAttributes(ANALYTICS_EVENTS.quoteFormSubmit)}
-            className="w-full px-8 py-4 bg-primary text-white font-display text-xs uppercase tracking-wider font-bold hover:shadow-glow transition-shadow duration-300 disabled:opacity-50"
+            className="w-full px-8 py-4 rounded-button bg-primary text-white font-display text-base font-bold shadow-cta hover:bg-primary-hover transition-colors disabled:opacity-50"
           >
-            {status === "loading" ? "Sending..." : "Submit Fabrication Quote"}
+            {status === "loading" ? "Sending..." : "Submit Quote Request"}
           </button>
         </motion.form>
       )}

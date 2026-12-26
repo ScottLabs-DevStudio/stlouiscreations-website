@@ -9,7 +9,7 @@ export default function SectionLabel({ children, className }: SectionLabelProps)
   return (
     <span
       className={cn(
-        "text-primary text-xs font-display uppercase tracking-[0.2em] font-bold",
+        "text-primary text-[13px] font-display uppercase tracking-[0.12em] font-extrabold",
         className
       )}
     >

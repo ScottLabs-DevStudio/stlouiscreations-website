@@ -2,21 +2,23 @@ import { Metadata } from "next";
 import Link from "next/link";
 import FadeUpSection from "@/components/ui/FadeUpSection";
 import GlowButton from "@/components/ui/GlowButton";
-import SectionLabel from "@/components/ui/SectionLabel";
+import CtaPanel from "@/components/ui/CtaPanel";
+import TextLink from "@/components/ui/TextLink";
 import { StampedPageHero } from "@/components/brand/BrandVisuals";
+import { businessFacts, contactLinks, siteConfig } from "@/lib/constants";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Fundraisers",
+  title: "Fundraiser Products in St. Louis",
   description:
-    "Custom fabricated and engraved fundraiser products for schools, teams, clubs, nonprofits, and community groups.",
+    "Engraved fundraiser products for schools, teams, clubs, and nonprofits in St. Louis, MO / St. Louis Metro. Bottles, wood and slate gifts, awards.",
   path: "/fundraisers",
   keywords: [
-    "fundraiser products",
+    "fundraiser products St. Louis",
     "school fundraiser products",
     "team fundraiser products",
-    "custom engraved fundraisers",
-    "St. Louis fundraiser products",
+    "engraved fundraiser products",
+    "nonprofit fundraiser items",
   ],
 });
 
@@ -24,13 +26,13 @@ const fundraiserOptions = [
   {
     title: "Water Bottles & Accessories",
     description:
-      "Personalized bottles, drinkware, and useful accessories for team, school, and nonprofit campaigns.",
+      "Engraved water bottles, drinkware, and useful accessories for team, school, and nonprofit campaigns. Add names, logos, and sponsor marks.",
     href: "/fundraisers/water-bottles-accessories",
   },
   {
     title: "Wood & Slate Gifts",
     description:
-      "Coasters, boards, and home goods that work well for premium fundraiser tiers and donor gifts.",
+      "Coasters, boards, and home goods for donor gifts and fundraiser sales. These work well for premium fundraiser tiers and appreciation events.",
     href: "/shop?category=wood-slate",
   },
   {
@@ -42,10 +44,10 @@ const fundraiserOptions = [
 ];
 
 const steps = [
-  "Choose products and quantities",
-  "Send artwork, names, or sponsor details",
-  "Approve the proof before production",
-  "Receive finished items ready to sell or distribute",
+  "Choose products and quantities.",
+  "Send artwork, names, or sponsor details.",
+  "Approve the proof before production.",
+  "Receive finished items ready to sell or distribute.",
 ];
 
 export default function FundraisersPage() {
@@ -53,33 +55,55 @@ export default function FundraisersPage() {
     <div className="min-h-screen pt-32 pb-24 bg-background">
       <div className="max-w-7xl mx-auto px-6">
         <StampedPageHero
-          label="Community Production"
-          heading="Fundraiser Products With Real Polish"
+          label="Fundraisers"
+          heading="Fundraiser Products for St. Louis Schools, Teams, and Nonprofits"
           source="material-craft"
-          visualLabel="Community Runs"
-          visualCaption="Useful objects, engraved details, and repeatable production for local groups."
+          visualLabel="Fundraiser Products"
+          visualCaption={siteConfig.serviceArea}
+          actions={
+            <>
+              <GlowButton href="/contact" variant="primary">
+                Start a Fundraiser Quote
+              </GlowButton>
+              <GlowButton href="/shop?category=fundraiser" variant="outline">
+                Browse Fundraiser Items
+              </GlowButton>
+            </>
+          }
         >
           <p>
-            We support schools, teams, clubs, nonprofits, and local groups with
-            personalized products that feel useful, memorable, and elevated
-            enough for sponsors, donors, and supporters.
+            Engraved fundraiser products for schools, teams, clubs, nonprofits,
+            and local groups across St. Louis, MO / St. Louis Metro. Choose your
+            products and quantities, send the artwork, approve a proof, and
+            receive finished items ready to sell or distribute.
           </p>
         </StampedPageHero>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-20">
+        <FadeUpSection>
+          <h2 className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">
+            Fundraiser Product Categories
+          </h2>
+          <p className="mt-4 text-lg leading-relaxed text-muted">
+            See how names, logos, and artwork are applied on our{" "}
+            <TextLink href="/services#engraving">laser engraving services</TextLink>{" "}
+            page.
+          </p>
+        </FadeUpSection>
+
+        <div className="mt-8 mb-20 grid grid-cols-1 gap-5 lg:grid-cols-3">
           {fundraiserOptions.map((option, index) => (
             <FadeUpSection key={option.title} delay={index * 0.08}>
               <Link
                 href={option.href}
-                className="group block h-full bg-surface border border-white/5 hover:border-primary/40 p-8 transition-colors"
+                className="group block h-full rounded-card border border-border bg-background p-8 shadow-card transition-colors hover:border-primary"
               >
-                <span className="text-primary font-display text-4xl font-bold">
-                  0{index + 1}
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-tint font-display text-lg font-extrabold text-primary">
+                  {index + 1}
                 </span>
-                <h2 className="font-display text-2xl font-bold mt-5 group-hover:text-primary transition-colors">
+                <h3 className="mt-5 font-display text-2xl font-extrabold transition-colors group-hover:text-primary">
                   {option.title}
-                </h2>
-                <p className="text-muted text-sm leading-relaxed mt-4">
+                </h3>
+                <p className="mt-4 text-[15px] leading-relaxed text-muted">
                   {option.description}
                 </p>
               </Link>
@@ -88,46 +112,43 @@ export default function FundraisersPage() {
         </div>
 
         <FadeUpSection>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 bg-surface border border-white/5 p-8 md:p-12">
-            <div>
-              <SectionLabel>How It Works</SectionLabel>
-              <h2 className="font-display text-3xl md:text-4xl font-bold mt-4">
-                Simple Enough for Volunteers, Polished Enough for Sponsors
-              </h2>
-              <p className="text-muted leading-relaxed mt-5">
-                Tell us your group, budget, quantity, artwork, and deadline.
-                We&apos;ll help narrow the product choices and prepare a
-                fabrication quote that works for your campaign.
-              </p>
-            </div>
-            <ol className="space-y-4">
+          <div className="rounded-card border border-border bg-surface p-8 md:p-12">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">
+              How a Fundraiser Order Works
+            </h2>
+            <ol className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {steps.map((step, index) => (
                 <li
                   key={step}
-                  className="flex gap-4 border border-white/10 bg-background p-4"
+                  className="flex gap-4 rounded-card border border-border bg-background p-5"
                 >
-                  <span className="text-primary font-display font-bold">
-                    {String(index + 1).padStart(2, "0")}
+                  <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-primary font-display text-sm font-extrabold text-white">
+                    {index + 1}
                   </span>
-                  <span className="text-muted text-sm">{step}</span>
+                  <span className="text-[15px] font-medium text-text">{step}</span>
                 </li>
               ))}
             </ol>
           </div>
         </FadeUpSection>
 
-        <FadeUpSection className="mt-20 text-center">
-          <h2 className="font-display text-3xl md:text-4xl font-bold">
-            Planning a Fundraiser?
-          </h2>
-          <p className="text-muted max-w-xl mx-auto mt-4 mb-8">
-            We can help you choose products, estimate margins, and prepare a
-            production plan for your campaign.
+        <CtaPanel
+          className="mt-20"
+          heading="Planning a Fundraiser?"
+          actions={
+            <GlowButton href="/contact" variant="primary">
+              Start a Fundraiser Quote
+            </GlowButton>
+          }
+        >
+          <p>
+            Tell us about your group, your deadline, and what you want to sell or
+            give away. Send details through the quote form, email{" "}
+            <TextLink href={`mailto:${contactLinks.email}`}>{contactLinks.email}</TextLink>
+            , or call{" "}
+            <TextLink href={businessFacts.phone.href}>{businessFacts.phone.display}</TextLink>.
           </p>
-          <GlowButton href="/contact" variant="primary">
-            Start a Fundraiser Quote
-          </GlowButton>
-        </FadeUpSection>
+        </CtaPanel>
       </div>
     </div>
   );

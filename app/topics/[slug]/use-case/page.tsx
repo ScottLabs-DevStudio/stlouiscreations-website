@@ -29,7 +29,7 @@ export function generateMetadata({ params }: PageProps): Metadata {
 
 function ListSection({ title, items }: { title: string; items: string[] }) {
   return (
-    <section className="bg-surface border border-white/5 p-6">
+    <section className="rounded-card bg-surface border border-border p-6">
       <h2 className="font-display text-2xl font-bold">{title}</h2>
       <ul className="space-y-3 mt-5">
         {items.map((item) => (
@@ -86,7 +86,7 @@ export default function TopicUseCasePage({ params }: PageProps) {
           </p>
         </FadeUpSection>
 
-        <FadeUpSection className="mt-12 bg-surface border border-white/5 p-6">
+        <FadeUpSection className="mt-12 rounded-card bg-surface border border-border p-6">
           <h2 className="font-display text-2xl font-bold">Scenario</h2>
           <p className="text-muted leading-relaxed mt-4">{useCase.scenario}</p>
         </FadeUpSection>

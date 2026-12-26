@@ -16,7 +16,7 @@ const defaultImage = {
   url: "/og-image.png",
   width: 1200,
   height: 630,
-  alt: "St. Louis Creations digital fabrication studio",
+  alt: "St. Louis Creations corporate gifts and fundraiser products",
 };
 
 export function absoluteUrl(path = "/") {
@@ -27,31 +27,42 @@ export function absoluteUrl(path = "/") {
   return `${canonicalHost}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/**
+ * Builds page metadata with a canonical URL and Open Graph / Twitter tags.
+ *
+ * `title` is the page-level title that the root layout template renders as
+ * `${title} | St. Louis Creations`. Pass `absoluteTitle` for a title that
+ * skips the template (the homepage). Social titles always repeat the full
+ * rendered `<title>`, because Open Graph tags do not use the layout template.
+ */
 export function createPageMetadata({
   title,
   description,
   path = "/",
   keywords,
   images,
+  absoluteTitle = false,
 }: {
   title: string;
   description: string;
   path?: string;
   keywords?: string[];
   images?: NonNullable<Metadata["openGraph"]>["images"];
+  absoluteTitle?: boolean;
 }): Metadata {
   const canonical = absoluteUrl(path);
   const openGraphImages = images ?? [defaultImage];
+  const renderedTitle = absoluteTitle ? title : brandedTitle(title);
 
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     keywords,
     alternates: {
       canonical,
     },
     openGraph: {
-      title,
+      title: renderedTitle,
       description,
       url: canonical,
       type: "website",
@@ -61,11 +72,16 @@ export function createPageMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: renderedTitle,
       description,
       images: [defaultImage.url],
     },
   };
+}
+
+/** Applies the root layout title template: `${title} | St. Louis Creations`. */
+export function brandedTitle(title: string) {
+  return `${title} | ${siteConfig.name}`;
 }
 
 const organizationId = `${canonicalHost}/#organization`;
@@ -108,6 +124,10 @@ export function getSiteJsonLd() {
             "@type": "City",
             name: businessFacts.location.locality,
           },
+          {
+            "@type": "Place",
+            name: "St. Louis Metro",
+          },
         ],
         makesOffer: services.map((service) => ({
           "@type": "Offer",
@@ -148,7 +168,7 @@ export function getServiceJsonLd() {
       },
       areaServed: {
         "@type": "Place",
-        name: "St. Louis, MO",
+        name: siteConfig.serviceArea,
       },
       serviceType: service.title,
     })),

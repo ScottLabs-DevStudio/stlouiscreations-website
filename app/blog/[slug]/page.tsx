@@ -72,7 +72,7 @@ export default function BlogPostPage({ params }: PageProps) {
         </FadeUpSection>
 
         {/* Content */}
-        <div className="prose prose-invert prose-lg max-w-none prose-headings:font-display prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-4 prose-p:text-muted prose-p:leading-relaxed prose-li:text-muted prose-strong:text-text prose-a:text-primary hover:prose-a:underline">
+        <div className="prose prose-lg max-w-none prose-headings:font-display prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-4 prose-p:text-muted prose-p:leading-relaxed prose-li:text-muted prose-strong:text-text prose-a:text-primary hover:prose-a:underline">
           {post.content.split("\n\n").map((paragraph, i) => {
             if (paragraph.startsWith("## ")) {
               return <h2 key={i}>{paragraph.replace("## ", "")}</h2>;
@@ -112,7 +112,7 @@ export default function BlogPostPage({ params }: PageProps) {
         </div>
 
         {/* CTA */}
-        <FadeUpSection className="mt-16 pt-12 border-t border-white/5 text-center">
+        <FadeUpSection className="mt-16 pt-12 border-t border-border text-center">
           <h3 className="font-display text-2xl font-bold mb-4">
             Have a Project in Mind?
           </h3>

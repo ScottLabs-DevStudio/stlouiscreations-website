@@ -55,7 +55,7 @@ export default function TopicsPage() {
             <FadeUpSection key={hub.slug} delay={index * 0.05}>
               <Link
                 href={`/topics/${hub.slug}`}
-                className="group block h-full bg-surface border border-white/5 p-7 hover:border-primary/30 transition-colors"
+                className="group block h-full rounded-card bg-surface border border-border p-7 hover:border-primary transition-colors"
               >
                 <span className="text-primary text-xs font-display uppercase tracking-[0.2em]">
                   {hub.eyebrow}

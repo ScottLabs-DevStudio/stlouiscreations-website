@@ -64,7 +64,7 @@ export default function ProductGrid({
                 ? onLoadMore
                 : () => setVisibleCount((count) => count + initialLimit)
             }
-            className="border border-white/10 px-6 py-3 font-display text-xs font-bold uppercase tracking-wider text-text transition-colors hover:border-primary/40 hover:text-primary"
+            className="rounded-button border border-primary bg-background px-6 py-3 font-display text-base font-bold text-primary transition-colors hover:bg-tint"
           >
             Load More
           </button>

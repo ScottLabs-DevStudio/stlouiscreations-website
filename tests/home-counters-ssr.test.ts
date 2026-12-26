@@ -6,14 +6,23 @@ import { renderToString } from "react-dom/server";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
 import { valueProps } from "@/lib/constants";
 
-test("homepage counters render their real values in server HTML", () => {
+test("homepage stats strip renders the approved values in server HTML", () => {
   const html = renderToString(createElement(WhyChooseUs));
-  const counterPattern = /text-primary">(\d[\d,]*)(?:<!-- -->)?<span class="text-secondary">([^<]*)</g;
-  const counters = Array.from(html.matchAll(counterPattern), (match) => `${match[1]}${match[2]}`);
+  const labels = Array.from(html.matchAll(/<dt[^>]*>([^<]*)<\/dt>/g), (match) => match[1]);
 
-  assert.deepEqual(
-    counters,
-    valueProps.map((prop) => `${prop.number}${prop.suffix}`),
-  );
-  assert.ok(!counters.some((value) => /^0\D*$/.test(value)), "a counter rendered 0 in SSR");
+  assert.deepEqual(labels, [
+    "8 Material Families",
+    "Corporate and Fundraiser Orders",
+    "Proof Before Production",
+    "St. Louis, MO",
+  ]);
+  assert.deepEqual(labels, valueProps.map((prop) => prop.label));
+});
+
+test("homepage stats strip drops the unconfirmed counters", () => {
+  const html = renderToString(createElement(WhyChooseUs));
+
+  for (const removed of ["Fabrication Modes", "24 hr", "Quote Response", "100%", "Custom Direction"]) {
+    assert.ok(!html.includes(removed), `stats strip still shows ${removed}`);
+  }
 });

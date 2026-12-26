@@ -52,17 +52,17 @@ export default function CheckoutButton({
         onClick={handleCheckout}
         disabled={disabled}
         className={cn(
-          "block w-full text-center px-8 py-4 bg-primary text-white font-display text-xs uppercase tracking-wider font-bold transition-shadow duration-300",
+          "block w-full rounded-button text-center px-8 py-4 bg-primary text-white font-display text-base font-bold shadow-cta transition-colors duration-300",
           disabled
             ? "opacity-50 cursor-not-allowed"
-            : "hover:shadow-glow",
+            : "hover:bg-primary-hover",
           className,
         )}
       >
         {loading ? "Starting checkout…" : "Checkout"}
       </button>
       {error ? (
-        <p className="text-red-400 text-xs" role="alert">
+        <p className="text-red-700 text-xs" role="alert">
           {error}
         </p>
       ) : null}

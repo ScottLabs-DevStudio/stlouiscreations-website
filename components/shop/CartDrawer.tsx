@@ -21,7 +21,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
         <>
           {/* Backdrop */}
           <motion.div
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-50 bg-text/40 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -30,7 +30,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
           {/* Drawer */}
           <motion.div
-            className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-surface border-l border-white/10"
+            className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-background border-l border-border shadow-card"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -38,7 +38,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
           >
             <div className="flex flex-col h-full">
               {/* Header */}
-              <div className="flex items-center justify-between p-6 border-b border-white/5">
+              <div className="flex items-center justify-between p-6 border-b border-border">
                 <h2 className="font-display text-lg font-bold">
                   Cart ({count})
                 </h2>
@@ -61,7 +61,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                     <Link
                       href="/shop"
                       onClick={onClose}
-                      className="text-primary text-sm font-display uppercase tracking-wider hover:underline"
+                      className="text-primary text-sm font-display font-bold underline-offset-4 hover:underline"
                     >
                       Browse Products
                     </Link>
@@ -77,10 +77,10 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
               {/* Footer */}
               {items.length > 0 && (
-                <div className="p-6 border-t border-white/5 space-y-4">
+                <div className="p-6 border-t border-border space-y-4">
                   <div className="flex justify-between items-center">
                     <span className="text-muted text-sm">Subtotal</span>
-                    <span className="font-display text-xl font-bold text-primary">
+                    <span className="font-display text-xl font-extrabold text-text">
                       {formatPrice(total)}
                     </span>
                   </div>

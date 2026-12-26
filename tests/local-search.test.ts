@@ -81,6 +81,10 @@ test("publishes only confirmed visible local business facts in schema", () => {
       "@type": "City",
       name: businessFacts.location.locality,
     },
+    {
+      "@type": "Place",
+      name: "St. Louis Metro",
+    },
   ]);
   assert.deepEqual(
     business.sameAs,
@@ -101,16 +105,15 @@ test("publishes only confirmed visible local business facts in schema", () => {
   }
 });
 
-test("renders the footer bottom-bar location from business facts", async () => {
+test("renders the footer service area from site config", async () => {
   const source = await readFile(
     resolve(process.cwd(), "components/layout/Footer.tsx"),
     "utf8"
   );
 
-  assert.match(
-    source,
-    /Creatively engineered in \{businessFacts\.location\.label\}/
-  );
+  assert.equal(siteConfig.serviceArea, "St. Louis, MO / St. Louis Metro");
+  assert.match(source, /\{siteConfig\.serviceArea\}/);
+  assert.doesNotMatch(source, /Creatively engineered/);
 });
 
 test("uses the www host for every sitemap entry and robots sitemap", () => {
@@ -178,16 +181,15 @@ test("publishes concrete local service-fit and quote-readiness guidance", async 
   );
   const combined = `${servicesSource}\n${contactSource}`.toLowerCase();
 
-  assert.match(servicesSource, /St\. Louis businesses, schools, teams, nonprofits/);
-  assert.match(servicesSource, /Laser engraving marks an existing item/);
-  assert.match(servicesSource, /3D printing creates a new object/);
-  assert.match(contactSource, /Request a St\. Louis fabrication quote/);
-  assert.match(contactSource, /Artwork or a 3D model/);
+  assert.match(servicesSource, /Laser Engraving, Laser Marking, and Etching/);
+  assert.match(servicesSource, /How an Order Works/);
+  assert.match(contactSource, /Request a St\. Louis quote/);
+  assert.match(contactSource, /Artwork or logo files/);
   assert.match(contactSource, /Quantity and personalization/);
   assert.match(contactSource, /Intended use and finish/);
-  assert.match(siteConfig.description, /St\. Louis digital fabrication studio/);
-  assert.match(siteConfig.description, /laser engraving/);
-  assert.match(siteConfig.description, /3D printing/);
+  assert.match(siteConfig.description, /St\. Louis, MO \/ St\. Louis Metro/);
+  assert.match(siteConfig.description, /bulk laser engraving/);
+  assert.doesNotMatch(siteConfig.description, /digital fabrication/i);
 
   for (const phrase of [
     "in today's fast-paced",

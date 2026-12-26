@@ -7,21 +7,24 @@ import {
   type BrandSourceKind,
 } from "@/components/brand/BrandVisuals";
 import JsonLd from "@/components/seo/JsonLd";
+import GlowButton from "@/components/ui/GlowButton";
+import TextLink from "@/components/ui/TextLink";
+import { siteConfig } from "@/lib/constants";
 import { createPageMetadata, getProductCategoryJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = createPageMetadata({
-  title: "Shop",
+  title: "Shop Corporate Gifts & Fundraisers",
   description:
-    "Shop customizable engraved products, drinkware, awards, fundraiser items, corporate gifts, and 3D printed products from St. Louis Creations.",
+    "Shop engraved corporate gifts, awards, drinkware, and fundraiser items from St. Louis Creations, personalized with names, logos, or artwork.",
   path: "/shop",
   keywords: [
-    "custom engraved products",
+    "engraved corporate gifts",
     "branded drinkware",
-    "custom awards",
+    "awards and recognition",
     "fundraiser products",
-    "3D printed products",
+    "St. Louis corporate gifts",
   ],
 });
 
@@ -73,19 +76,20 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       <div className="max-w-7xl mx-auto px-6">
         <StampedPageHero
           label="Shop"
-          heading="Customizable Products Ready for Production"
+          heading="Shop Corporate Gifts and Fundraiser Items"
           source={shopSource}
-          visualLabel={activeCategory === "3d-prints" ? "3D Print Catalog" : "Production Catalog"}
-          visualCaption={
-            activeCategory === "3d-prints"
-              ? "Printed parts, character pieces, and small-batch additive goods with the same studio finish."
-              : "Engraved gifts, awards, drinkware, and source products ready for personalization."
-          }
+          visualLabel="Proof Before Production"
+          visualCaption={siteConfig.serviceArea}
           className="mb-12"
         >
           <p>
-            Browse product starting points for engraved gifts, awards,
-            drinkware, campaigns, and branded objects.
+            Browse engraved products for company events, client gifting,
+            employee recognition, and fundraisers. Shop items can be
+            personalized with names, logos, sponsor marks, or artwork, and each
+            order is confirmed with a proof before production. Ordering for a
+            company or group in the St. Louis Metro?{" "}
+            <TextLink href="/contact">Start a quote</TextLink> and include your
+            quantities.
           </p>
         </StampedPageHero>
 
@@ -109,17 +113,26 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           </Suspense>
         </section>
 
-        <section className="bg-surface border border-white/5 p-8 md:p-12">
-          <h2 className="font-display text-2xl md:text-3xl font-bold">
-            Customizable products for gifts, campaigns, and production runs
+        <section className="rounded-card border border-border bg-surface p-8 md:p-12">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight md:text-3xl">
+            How Shop Orders Work
           </h2>
           <p className="text-muted leading-relaxed mt-4">
-            The St. Louis Creations shop includes product starting points for
-            engraved drinkware, awards, corporate gifts, fundraiser products,
-            wood and slate goods, home items, and 3D printed designs. Many
-            items can be personalized with names, logos, sponsor marks,
-            artwork, campaign details, or production-specific finishes.
+            Shop items can carry a name, logo, sponsor mark, or piece of artwork.
+            Choose your products, note your quantities, and send the
+            personalization details with your request. You review a proof and
+            approve it before production. Serving St. Louis, MO / St. Louis
+            Metro. Questions about materials or engraving? See our{" "}
+            <TextLink href="/services#engraving">laser engraving services</TextLink>.
           </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <GlowButton href="/contact" variant="primary">
+              Start a Quote
+            </GlowButton>
+            <GlowButton href="/fundraisers" variant="outline">
+              View Fundraiser Products
+            </GlowButton>
+          </div>
         </section>
       </div>
     </div>

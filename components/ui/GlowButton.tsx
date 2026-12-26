@@ -14,11 +14,11 @@ interface GlowButtonProps {
 
 const variants = {
   primary:
-    "bg-primary text-white hover:shadow-glow",
+    "bg-primary text-white shadow-cta hover:bg-primary-hover",
   outline:
-    "border-2 border-text/20 text-text hover:border-primary hover:text-primary",
+    "border-[1.5px] border-primary bg-background text-primary hover:bg-tint",
   ghost:
-    "text-text hover:text-primary",
+    "border-[1.5px] border-border bg-background text-text hover:border-primary hover:text-primary",
 };
 
 export default function GlowButton({
@@ -29,13 +29,13 @@ export default function GlowButton({
   external,
 }: GlowButtonProps) {
   const classes = cn(
-    "inline-flex items-center justify-center px-8 py-4 font-display font-bold text-sm tracking-wider uppercase transition-all duration-300",
+    "inline-flex min-h-[54px] items-center justify-center gap-2 rounded-button py-3 text-center px-6 font-display text-base font-bold transition-colors duration-200",
     variants[variant],
     className
   );
 
   const motionProps = {
-    whileHover: { scale: 1.03 },
+    whileHover: { y: -1 },
     whileTap: { scale: 0.98 },
     transition: { type: "spring" as const, stiffness: 400, damping: 25 },
   };

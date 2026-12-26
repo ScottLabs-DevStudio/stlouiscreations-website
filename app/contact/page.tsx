@@ -4,19 +4,19 @@ import SectionLabel from "@/components/ui/SectionLabel";
 import QuoteForm from "@/components/contact/QuoteForm";
 import { BrandHeroPanel, StampedPageHero } from "@/components/brand/BrandVisuals";
 import JsonLd from "@/components/seo/JsonLd";
-import { businessFacts, contactLinks } from "@/lib/constants";
+import { businessFacts, contactLinks, siteConfig } from "@/lib/constants";
 import { createPageMetadata, getFaqJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Contact",
   description:
-    "Request a St. Louis fabrication quote for laser engraving, 3D printing, custom awards, branded products, prototypes, and custom production.",
+    "Request a St. Louis quote for bulk laser engraving, corporate gifts, awards, fundraiser products, and branded items.",
   path: "/contact",
   keywords: [
     "St. Louis Creations contact",
     "laser engraving quote",
-    "custom fabrication quote",
-    "3D printing quote St. Louis",
+    "corporate gift quote St. Louis",
+    "fundraiser product quote",
   ],
 });
 
@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     q: "What file formats do you accept?",
-    a: "AI, EPS, SVG, PDF, PNG, and JPG are common. Vector artwork is best for engraving and cutting, while 3D work may need model files or dimensions.",
+    a: "AI, EPS, SVG, PDF, PNG, and JPG are common. Vector artwork is best for engraving.",
   },
   {
     q: "Do you offer proofs before production?",
@@ -45,12 +45,12 @@ const faqs = [
 
 const quoteChecklist = [
   {
-    title: "Artwork or a 3D model",
-    detail: "Send AI, EPS, SVG, PDF, PNG, JPG, STL, STEP, OBJ, or the best source file you have.",
+    title: "Artwork or logo files",
+    detail: "Send AI, EPS, SVG, PDF, PNG, JPG, or the best source file you have.",
   },
   {
     title: "Product or material",
-    detail: "Name the catalog item, material, dimensions, or object you want engraved, printed, cut, or produced.",
+    detail: "Name the catalog item, material, dimensions, or object you want engraved.",
   },
   {
     title: "Quantity and personalization",
@@ -62,7 +62,7 @@ const quoteChecklist = [
   },
   {
     title: "Intended use and finish",
-    detail: "Explain where the item will be used and any strength, heat, durability, appearance, or finish constraints.",
+    detail: "Explain where the item will be used and any durability, appearance, or finish constraints.",
   },
 ] as const;
 
@@ -72,26 +72,26 @@ export default function ContactPage() {
       <JsonLd data={getFaqJsonLd(faqs)} />
       <div className="max-w-7xl mx-auto px-6">
         <StampedPageHero
-          label="Start a Fabrication Quote"
-          heading="Tell Us What You Want to Make"
+          label="Start a Quote"
+          heading="Tell Us About Your Order"
           source="studio-precision"
           visualLabel="Quote Intake"
-          visualCaption="Laser, 3D print, material, quantity, and deadline details all start here."
+          visualCaption="You approve the proof before the order is made"
         >
           <p>
-            Share the idea, quantity, artwork, material direction, deadline,
-            and intended use. We&apos;ll help turn it into a practical path.
+            Share the product, quantity, artwork, material, deadline, and intended
+            use. We&apos;ll prepare a quote and a proof before production.
           </p>
         </StampedPageHero>
 
-        <FadeUpSection className="mb-20 py-10 border-y border-white/10">
+        <FadeUpSection className="mb-20 py-10 border-y border-border">
           <div className="max-w-3xl mb-8">
             <SectionLabel>Quote Checklist</SectionLabel>
             <h2 className="font-display text-2xl md:text-3xl font-bold mt-4">
-              Five details that make a fabrication quote useful
+              Five details that make a quote useful
             </h2>
             <p className="text-muted leading-relaxed mt-4">
-              For a St. Louis business order, fundraiser, one-off gift, or prototype,
+              For a St. Louis corporate gift order, fundraiser, or bulk production job,
               these details help us review the material, production steps, and timing.
             </p>
           </div>
@@ -121,11 +121,11 @@ export default function ContactPage() {
 
           {/* Contact Info */}
           <FadeUpSection delay={0.2} className="lg:col-span-2">
-            <div className="bg-surface border border-white/5 p-8 space-y-8">
+            <div className="rounded-card bg-surface border border-border p-8 space-y-8">
               <BrandHeroPanel
                 source="local-maker"
                 label="St. Louis Studio"
-                caption="Local craft, real materials, and practical quote guidance."
+                caption={siteConfig.serviceArea}
                 className="min-h-[220px]"
               />
 
@@ -192,7 +192,7 @@ export default function ContactPage() {
             {faqs.map((faq) => (
               <div
                 key={faq.q}
-                className="bg-surface border border-white/5 p-6"
+                className="rounded-card bg-surface border border-border p-6"
               >
                 <h3 className="font-display font-bold mb-2">{faq.q}</h3>
                 <p className="text-muted text-sm leading-relaxed">{faq.a}</p>

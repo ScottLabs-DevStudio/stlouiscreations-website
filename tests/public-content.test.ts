@@ -5,8 +5,7 @@ import test from "node:test";
 import sitemap from "@/app/sitemap";
 import { metadata as cancelMetadata } from "@/app/shop/cancel/page";
 import { metadata as successMetadata } from "@/app/shop/success/page";
-import { getBrandLinks, parseEbayStoreUrl } from "@/lib/brand-links";
-import { businessFacts, navLinks } from "@/lib/constants";
+import { brandOnlineLinks, businessFacts, navLinks } from "@/lib/constants";
 import { getSiteJsonLd } from "@/lib/seo";
 import nextConfig from "../next.config.mjs";
 
@@ -73,33 +72,12 @@ test("checkout result pages are noindex, nofollow", () => {
   }
 });
 
-test("footer has no generic Amazon or eBay homepage links", () => {
+test("footer has no marketplace store links", () => {
   const footer = read("components/layout/Footer.tsx");
-  assert.ok(!/amazon\.com|ebay\.com/i.test(footer));
+  assert.ok(!/amazon|ebay/i.test(footer));
+  assert.ok(!footer.includes("process.env"), "footer links must not be env-toggled");
 
-  const unset = getBrandLinks(undefined);
-  assert.deepEqual(unset.map((link) => link.label), ["JDS Direct, LLC"]);
-  assert.ok(!unset.some((link) => /amazon|ebay/i.test(link.href)));
-});
-
-test("footer shows the eBay store only for a specific https ebay.com URL", () => {
-  const store = "https://www.ebay.com/str/stlouiscreations";
-
-  assert.equal(parseEbayStoreUrl(store), store);
-  assert.deepEqual(getBrandLinks(store)[0], { label: "eBay Store", href: store });
-
-  for (const rejected of [
-    "",
-    "   ",
-    "not a url",
-    "https://www.ebay.com",
-    "https://www.ebay.com/",
-    "http://www.ebay.com/str/stlouiscreations",
-    "https://ebay.com.evil.example/str/x",
-    "https://www.amazon.com/shops/x",
-    "javascript:alert(1)",
-  ]) {
-    assert.equal(parseEbayStoreUrl(rejected), null, `accepted ${rejected}`);
-    assert.equal(getBrandLinks(rejected).length, 1);
-  }
+  assert.deepEqual(brandOnlineLinks, [
+    { label: "JDS Direct, LLC", href: "https://stllasercreations.com" },
+  ]);
 });

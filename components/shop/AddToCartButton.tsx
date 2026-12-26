@@ -33,10 +33,10 @@ export default function AddToCartButton({
       <Link
         href={`/contact?product=${encodeURIComponent(product.slug)}`}
         className={cn(
-          "inline-block text-center font-display uppercase tracking-wider font-bold transition-all duration-300",
+          "inline-block rounded-button text-center font-display font-bold transition-all duration-300",
           size === "sm"
-            ? "text-[10px] px-3 py-2 bg-primary text-white hover:shadow-glow-sm"
-            : "text-xs px-8 py-4 bg-primary text-white hover:shadow-glow w-full"
+            ? "text-sm px-4 py-2.5 bg-primary text-white hover:bg-primary-hover"
+            : "text-base px-8 py-4 bg-primary text-white shadow-cta hover:bg-primary-hover w-full"
         )}
       >
         Request Quote
@@ -58,10 +58,10 @@ export default function AddToCartButton({
       onClick={handleClick}
       whileTap={{ scale: 0.95 }}
       className={cn(
-        "font-display uppercase tracking-wider font-bold transition-all duration-300",
+        "rounded-button font-display font-bold transition-all duration-300",
         size === "sm"
-          ? "text-[10px] px-3 py-2 bg-primary text-white hover:shadow-glow-sm"
-          : "text-xs px-8 py-4 bg-primary text-white hover:shadow-glow w-full"
+          ? "text-sm px-4 py-2.5 bg-primary text-white hover:bg-primary-hover"
+          : "text-base px-8 py-4 bg-primary text-white shadow-cta hover:bg-primary-hover w-full"
       )}
     >
       <AnimatePresence mode="wait">

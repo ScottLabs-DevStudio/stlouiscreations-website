@@ -38,7 +38,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   if (!session) {
     return (
       <div className="min-h-[70vh] bg-background px-6 py-20">
-        <section className="mx-auto max-w-xl border border-white/10 bg-surface p-8 shadow-2xl shadow-black/30">
+        <section className="mx-auto max-w-xl rounded-card border border-border bg-surface p-8 shadow-card">
           <p className="font-display text-xs uppercase tracking-wider text-primary">
             St. Louis Creations
           </p>
@@ -56,7 +56,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           )}
           <Link
             href="/api/auth/login"
-            className="mt-7 inline-flex min-h-12 items-center justify-center bg-primary px-6 font-display text-xs font-bold uppercase tracking-wider text-white transition-shadow hover:shadow-glow-sm"
+            className="mt-7 inline-flex min-h-12 items-center justify-center bg-primary px-6 rounded-button font-display text-sm font-bold text-white transition-shadow hover:shadow-cta"
           >
             Sign In With Vercel
           </Link>
@@ -68,7 +68,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   return (
     <div className="bg-background px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <header className="mb-6 flex flex-col gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end md:justify-between">
+        <header className="mb-6 flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="font-display text-xs uppercase tracking-wider text-primary">
               Admin Console
@@ -81,7 +81,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           <form action="/api/auth/logout" method="post">
             <button
               type="submit"
-              className="min-h-11 border border-white/10 px-5 font-display text-xs font-bold uppercase tracking-wider text-muted transition-colors hover:border-primary/50 hover:text-text"
+              className="min-h-11 border border-border px-5 rounded-button font-display text-sm font-bold text-muted transition-colors hover:border-primary hover:text-text"
             >
               Sign Out
             </button>

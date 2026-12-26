@@ -26,13 +26,13 @@ export default function CancelPage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href="/shop"
-              className="px-8 py-4 bg-primary text-white font-display text-xs uppercase tracking-wider font-bold hover:shadow-glow transition-shadow"
+              className="px-8 py-4 rounded-button bg-primary text-white font-display text-base font-bold shadow-cta hover:bg-primary-hover transition-colors"
             >
               Back to Shop
             </Link>
             <Link
               href="/contact"
-              className="px-8 py-4 border-2 border-white/20 text-text font-display text-xs uppercase tracking-wider font-bold hover:border-primary transition-colors"
+              className="px-8 py-4 rounded-button border border-primary bg-background text-primary font-display text-base font-bold hover:bg-tint transition-colors"
             >
               Need Help?
             </Link>
