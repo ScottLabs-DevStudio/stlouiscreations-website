@@ -1,13 +1,13 @@
 import Link from "next/link";
-import Image from "next/image";
+import { BrandLockup } from "@/components/brand/BrandVisuals";
 import {
+  brandOnlineLinks,
   businessFacts,
   contactLinks,
   navLinks,
   siteConfig,
   socialLinks,
 } from "@/lib/constants";
-import { getBrandLinks } from "@/lib/brand-links";
 
 export default function Footer() {
   const policyLinks = [
@@ -18,35 +18,18 @@ export default function Footer() {
     { label: "Contact Us", href: "/contact" },
   ];
 
-  const brandLinks = getBrandLinks(process.env.NEXT_PUBLIC_EBAY_STORE_URL);
-
   return (
-    <footer className="bg-surface border-t border-white/5">
+    <footer className="bg-surface border-t border-border">
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
           {/* Brand */}
           <div>
-            <Link
-              href="/"
-              aria-label={`${siteConfig.name} home`}
-              className="inline-block"
-            >
-              <div className="relative h-32 w-32 sm:h-36 sm:w-36">
-                <Image
-                  src="/brand/masters/profile-stamp-combined.png"
-                  alt="St. Louis Creations combined laser and 3D printing profile stamp"
-                  fill
-                  sizes="144px"
-                  className="object-contain drop-shadow-[0_18px_34px_rgba(255,107,0,0.2)]"
-                />
-              </div>
-              <p className="font-body italic text-sm text-muted mt-4 tracking-wide">
-                {siteConfig.tagline}
-              </p>
-              <p className="font-display text-[11px] uppercase tracking-[0.22em] text-primary mt-2">
-                {siteConfig.descriptor}
-              </p>
+            <Link href="/" aria-label={`${siteConfig.name} home`}>
+              <BrandLockup />
             </Link>
+            <p className="font-body italic text-sm text-muted mt-5">
+              {siteConfig.tagline}
+            </p>
             <p className="text-muted text-sm leading-relaxed max-w-xs mt-5">
               {siteConfig.description}
             </p>
@@ -78,7 +61,7 @@ export default function Footer() {
 
           {/* Links */}
           <div>
-            <h4 className="font-display text-sm uppercase tracking-wider text-text mb-4">
+            <h4 className="font-display text-sm font-extrabold text-text mb-4">
               Navigation
             </h4>
             <ul className="space-y-3">
@@ -97,11 +80,11 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <h4 className="font-display text-sm uppercase tracking-wider text-text mb-4">
+            <h4 className="font-display text-sm font-extrabold text-text mb-4">
               Contact
             </h4>
             <ul className="space-y-3 text-muted text-sm">
-              <li>{businessFacts.location.label}</li>
+              <li>{siteConfig.serviceArea}</li>
               <li>
                 <a
                   href={`mailto:${contactLinks.email}`}
@@ -123,7 +106,7 @@ export default function Footer() {
 
           {/* Policies and brand links */}
           <div>
-            <h4 className="font-display text-sm uppercase tracking-wider text-text mb-4">
+            <h4 className="font-display text-sm font-extrabold text-text mb-4">
               Customer Care
             </h4>
             <ul className="space-y-3 mb-8">
@@ -138,11 +121,11 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
-            <h4 className="font-display text-sm uppercase tracking-wider text-text mb-4">
+            <h4 className="font-display text-sm font-extrabold text-text mb-4">
               Our Brand Online
             </h4>
             <ul className="space-y-3">
-              {brandLinks.map((link) => (
+              {brandOnlineLinks.map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}
@@ -159,13 +142,11 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-16 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div className="mt-16 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-muted text-xs">
             &copy; {new Date().getFullYear()} St. Louis Creations. All rights reserved.
           </p>
-          <p className="text-muted/50 text-xs">
-            Creatively engineered in {businessFacts.location.label}
-          </p>
+          <p className="text-muted text-xs">{siteConfig.serviceArea}</p>
         </div>
       </div>
     </footer>

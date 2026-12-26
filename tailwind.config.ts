@@ -1,5 +1,10 @@
 import type { Config } from "tailwindcss";
 
+/**
+ * Option A "Arch Cobalt & Sunburst" tokens. `background`, `surface`, `text`,
+ * `muted`, `primary`, and `secondary` keep their names so every page picks up
+ * the light theme from one place.
+ */
 const config: Config = {
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -10,29 +15,43 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#0a0a0a",
-        surface: "#141414",
-        primary: "#FF6B00",
-        secondary: "#D4A017",
-        text: "#F5F5F5",
-        muted: "#888888",
-      },
-      fontFamily: {
-        display: ["var(--font-archivo)", "sans-serif"],
-        body: ["var(--font-inter)", "sans-serif"],
-      },
-      boxShadow: {
-        glow: "0 0 40px rgba(255,107,0,0.5)",
-        "glow-sm": "0 0 20px rgba(255,107,0,0.3)",
-      },
-      keyframes: {
-        float: {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(8px)" },
+        background: "#FFFFFF",
+        surface: "#F8FAFC",
+        tint: "#EFF6FF",
+        border: "#E2E8F0",
+        text: "#0F172A",
+        muted: "#475569",
+        primary: {
+          DEFAULT: "#2563EB",
+          hover: "#1D4ED8",
+        },
+        // Sunburst Gold is decorative only: 2.15:1 on white, never body text.
+        secondary: {
+          DEFAULT: "#F59E0B",
+          pill: "#FEF3C7",
+          ink: "#92400E",
+        },
+        // Emerald fails AA under white text; small labels use the ink shade.
+        success: {
+          DEFAULT: "#10B981",
+          ink: "#047857",
+          tint: "#ECFDF5",
         },
       },
-      animation: {
-        float: "float 2s ease-in-out infinite",
+      borderColor: {
+        DEFAULT: "#E2E8F0",
+      },
+      fontFamily: {
+        display: ["var(--font-jakarta)", "Inter", "system-ui", "sans-serif"],
+        body: ["var(--font-inter)", "system-ui", "sans-serif"],
+      },
+      borderRadius: {
+        button: "10px",
+        card: "14px",
+      },
+      boxShadow: {
+        card: "0 18px 40px -18px rgba(15,23,42,0.18)",
+        cta: "0 8px 18px -10px #2563EB",
       },
     },
   },

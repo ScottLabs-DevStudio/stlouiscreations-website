@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import AnimatedHeading from "@/components/ui/AnimatedHeading";
 import FadeUpSection from "@/components/ui/FadeUpSection";
 import SectionLabel from "@/components/ui/SectionLabel";
+import { siteConfig } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-export type BrandStampKind = "laser" | "printing" | "combined";
 export type BrandSourceKind =
   | "local-maker"
   | "material-craft"
@@ -14,79 +14,74 @@ export type BrandSourceKind =
   | "3d-printing-materials"
   | "3d-printing-finished-parts";
 
-const stampAssets: Record<BrandStampKind, { src: string; alt: string }> = {
-  laser: {
-    src: "/brand/masters/profile-stamp.png",
-    alt: "St. Louis Creations laser fabrication profile stamp",
-  },
-  printing: {
-    src: "/brand/masters/profile-stamp-3d-printing.png",
-    alt: "St. Louis Creations 3D printing profile stamp",
-  },
-  combined: {
-    src: "/brand/masters/profile-stamp-combined.png",
-    alt: "St. Louis Creations combined laser and 3D printing profile stamp",
-  },
-};
-
 const sourceAssets: Record<BrandSourceKind, { src: string; alt: string }> = {
   "local-maker": {
     src: "/brand/masters/source-family-local-maker.png",
-    alt: "Local maker studio material craft scene",
+    alt: "St. Louis Creations workbench with engraved gifts and materials",
   },
   "material-craft": {
     src: "/brand/masters/source-family-material-craft.png",
-    alt: "Craft material detail with warm studio lighting",
+    alt: "Engraved wood, leather, and slate material details",
   },
   "studio-precision": {
     src: "/brand/masters/source-family-studio-precision.png",
-    alt: "Digital fabrication studio precision scene",
+    alt: "Engraved products and materials staged for a production order",
   },
   "3d-printing-studio": {
     src: "/brand/masters/source-family-3d-printing-studio.png",
-    alt: "3D printing studio production scene",
+    alt: "3D printing workspace",
   },
   "3d-printing-materials": {
     src: "/brand/masters/source-family-3d-printing-materials.png",
-    alt: "3D printing material texture scene",
+    alt: "3D printing material textures",
   },
   "3d-printing-finished-parts": {
     src: "/brand/masters/source-family-3d-printing-finished-parts.png",
-    alt: "Finished 3D printed parts in a fabrication studio",
+    alt: "Finished 3D printed products",
   },
 };
 
-interface BrandStampProps {
-  kind?: BrandStampKind;
-  className?: string;
-  imageClassName?: string;
-  priority?: boolean;
+/** Option A arch logo mark: cobalt tile with a white and gold St. Louis arch. */
+export function ArchMark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 40 40"
+      aria-hidden="true"
+      className={cn("h-10 w-10 flex-none", className)}
+    >
+      <rect width="40" height="40" rx="11" fill="#2563EB" />
+      <path
+        d="M10 31V20a10 10 0 0 1 20 0v11"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="3.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M15.5 31v-10.5a4.5 4.5 0 0 1 9 0V31"
+        fill="none"
+        stroke="#F59E0B"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
 }
 
-export function BrandStamp({
-  kind = "combined",
-  className,
-  imageClassName,
-  priority = false,
-}: BrandStampProps) {
-  const stamp = stampAssets[kind];
-
+/** Arch mark plus the "St. Louis Creations" wordmark and positioning line. */
+export function BrandLockup({ className }: { className?: string }) {
   return (
-    <div
-      className={cn(
-        "relative aspect-square overflow-hidden rounded-full border border-primary/25 bg-background/75 shadow-[0_18px_52px_rgba(0,0,0,0.38),0_0_28px_rgba(255,107,0,0.16)]",
-        className
-      )}
-    >
-      <Image
-        src={stamp.src}
-        alt={stamp.alt}
-        fill
-        sizes="(max-width: 768px) 92px, 140px"
-        priority={priority}
-        className={cn("object-contain", imageClassName)}
-      />
-    </div>
+    <span className={cn("flex items-center gap-3", className)}>
+      <ArchMark />
+      <span className="flex flex-col leading-tight">
+        <strong className="font-display text-lg font-extrabold tracking-tight text-text">
+          {siteConfig.name}
+        </strong>
+        <small className="mt-0.5 text-xs font-medium text-muted">
+          {siteConfig.descriptor}
+        </small>
+      </span>
+    </span>
   );
 }
 
@@ -110,7 +105,7 @@ export function BrandHeroPanel({
   return (
     <div
       className={cn(
-        "relative min-h-[280px] overflow-hidden border border-white/10 bg-surface",
+        "relative min-h-[280px] overflow-hidden rounded-card border border-border bg-tint shadow-card",
         className
       )}
     >
@@ -122,15 +117,11 @@ export function BrandHeroPanel({
         priority={priority}
         className="object-cover"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/45 to-background/10" />
-      <div className="absolute inset-0 bg-gradient-to-r from-background/15 via-transparent to-background/70" />
-      <div className="absolute bottom-5 left-5 right-20 sm:bottom-6 sm:left-6 sm:right-8">
-        <p className="font-display text-xs uppercase tracking-[0.22em] text-primary">
+      <div className="absolute bottom-4 left-4 right-4 rounded-card border border-border bg-background/95 p-4 shadow-card sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-sm">
+        <p className="font-display text-xs font-extrabold uppercase tracking-[0.12em] text-primary">
           {label}
         </p>
-        <p className="mt-2 max-w-md text-sm leading-relaxed text-text/82">
-          {caption}
-        </p>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted">{caption}</p>
       </div>
     </div>
   );
@@ -140,6 +131,7 @@ interface StampedPageHeroProps {
   label: string;
   heading: string;
   children: ReactNode;
+  actions?: ReactNode;
   source?: BrandSourceKind;
   visualLabel: string;
   visualCaption: string;
@@ -150,6 +142,7 @@ export function StampedPageHero({
   label,
   heading,
   children,
+  actions,
   source = "studio-precision",
   visualLabel,
   visualCaption,
@@ -163,11 +156,14 @@ export function StampedPageHero({
           <AnimatedHeading
             text={heading}
             as="h1"
-            className="mt-4 font-display text-4xl font-bold md:text-6xl"
+            className="mt-4 font-display text-4xl font-extrabold tracking-tight md:text-5xl lg:text-[3.4rem] lg:leading-[1.08]"
           />
           <div className="mt-6 max-w-3xl text-lg leading-relaxed text-muted">
             {children}
           </div>
+          {actions ? (
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">{actions}</div>
+          ) : null}
         </div>
         <BrandHeroPanel
           source={source}

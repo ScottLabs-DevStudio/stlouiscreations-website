@@ -17,8 +17,8 @@ const quickActions = [
     ),
   },
   {
-    label: "Fabrication quote",
-    description: "Bulk, custom, or deadline-sensitive orders",
+    label: "Request a quote",
+    description: "Bulk, corporate, or fundraiser orders",
     href: contactLinks.quote,
     external: false,
     icon: (
@@ -69,13 +69,13 @@ export default function ContactLauncher() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.18 }}
-            className="w-[calc(100vw-2.5rem)] max-w-sm overflow-hidden border border-white/10 bg-surface shadow-2xl shadow-black/40"
+            className="w-[calc(100vw-2.5rem)] max-w-sm overflow-hidden rounded-card border border-border bg-surface shadow-card"
             aria-label="Contact options"
           >
             <div className="bg-primary px-5 py-4 text-white">
-              <p className="font-display text-lg font-bold">Start a project</p>
+              <p className="font-display text-lg font-bold">Start a Quote</p>
               <p className="mt-1 text-sm text-white/90">
-                Message us or send a fabrication quote request.
+                Message us or send a quote request.
               </p>
             </div>
 
@@ -91,7 +91,7 @@ export default function ContactLauncher() {
                         ? undefined
                         : "noopener noreferrer"
                     }
-                    className="flex min-h-16 items-center gap-3 border border-white/10 bg-background px-4 py-3 text-left transition-colors hover:border-primary/60 hover:bg-white/[0.03] focus:outline-none focus:ring-2 focus:ring-primary/70"
+                    className="flex min-h-16 items-center gap-3 rounded-button border border-border bg-background px-4 py-3 text-left transition-colors hover:border-primary hover:bg-tint focus:outline-none focus:ring-2 focus:ring-primary/70"
                   >
                     <ActionIcon>{action.icon}</ActionIcon>
                     <ActionText
@@ -104,7 +104,7 @@ export default function ContactLauncher() {
                     key={action.label}
                     href={action.href}
                     onClick={() => setOpen(false)}
-                    className="flex min-h-16 items-center gap-3 border border-white/10 bg-background px-4 py-3 text-left transition-colors hover:border-primary/60 hover:bg-white/[0.03] focus:outline-none focus:ring-2 focus:ring-primary/70"
+                    className="flex min-h-16 items-center gap-3 rounded-button border border-border bg-background px-4 py-3 text-left transition-colors hover:border-primary hover:bg-tint focus:outline-none focus:ring-2 focus:ring-primary/70"
                   >
                     <ActionIcon>{action.icon}</ActionIcon>
                     <ActionText
@@ -122,7 +122,7 @@ export default function ContactLauncher() {
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-white shadow-glow transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+        className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-white shadow-cta transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
         aria-expanded={open}
         aria-label={open ? "Close contact options" : "Open contact options"}
       >

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
+import { BrandLockup } from "@/components/brand/BrandVisuals";
 import { navLinks, siteConfig } from "@/lib/constants";
 import { useCart } from "@/lib/cart-context";
 import MobileMenu from "./MobileMenu";
@@ -13,54 +13,22 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const { count } = useCart();
-  const { scrollY } = useScroll();
-  const bgOpacity = useTransform(scrollY, [0, 80], [0, 1]);
-  const borderOpacity = useTransform(scrollY, [0, 80], [0, 0.1]);
 
   return (
     <>
-      <motion.header
-        className="fixed top-0 left-0 right-0 z-50"
-        style={{
-          backgroundColor: useTransform(bgOpacity, (v) => `rgba(10,10,10,${v})`),
-          borderBottom: useTransform(
-            borderOpacity,
-            (v) => `1px solid rgba(255,255,255,${v})`
-          ),
-          backdropFilter: useTransform(bgOpacity, (v) =>
-            v > 0.3 ? "blur(12px)" : "none"
-          ),
-        }}
-      >
-        <nav className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          {/* Brand stamp + tagline */}
-          <Link
-            href="/"
-            className="flex min-w-[7rem] flex-col items-center leading-none"
-            aria-label={`${siteConfig.name} home`}
-          >
-            <span className="relative h-11 w-11 md:h-12 md:w-12">
-              <Image
-                src="/brand/masters/profile-stamp-combined.png"
-                alt="St. Louis Creations combined laser and 3D printing profile stamp"
-                fill
-                sizes="48px"
-                priority
-                className="object-contain drop-shadow-[0_0_16px_rgba(255,107,0,0.18)]"
-              />
-            </span>
-            <span className="mt-1 block max-w-[8rem] text-center font-body text-[10px] italic tracking-wide text-muted">
-              {siteConfig.descriptor}
-            </span>
+      <header className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/95 backdrop-blur">
+        <nav className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
+          <Link href="/" aria-label={`${siteConfig.name} home`}>
+            <BrandLockup />
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center gap-5 xl:gap-7">
+          <div className="hidden xl:flex items-center gap-5">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="relative text-xs font-display uppercase tracking-wider text-muted hover:text-text transition-colors group"
+                className="relative text-sm font-medium text-muted hover:text-text transition-colors group"
               >
                 {link.label}
                 <span className="absolute -bottom-1 left-0 h-0.5 bg-primary w-0 group-hover:w-full transition-all duration-300" />
@@ -72,7 +40,7 @@ export default function Navbar() {
           <div className="flex items-center gap-4">
             <Link
               href="/contact"
-              className="hidden lg:inline-flex items-center px-5 py-2.5 bg-primary text-white font-display text-xs uppercase tracking-wider font-bold hover:shadow-glow transition-shadow duration-300"
+              className="hidden xl:inline-flex items-center rounded-button px-5 py-3 bg-primary text-white font-display text-sm font-bold shadow-cta hover:bg-primary-hover transition-colors duration-200"
             >
               Start a Quote
             </Link>
@@ -110,7 +78,7 @@ export default function Navbar() {
 
             {/* Mobile Toggle */}
             <button
-              className="lg:hidden text-text"
+              className="xl:hidden text-text"
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label="Toggle menu"
             >
@@ -139,7 +107,7 @@ export default function Navbar() {
             </button>
           </div>
         </nav>
-      </motion.header>
+      </header>
 
       <MobileMenu isOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
       <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />
