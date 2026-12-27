@@ -40,7 +40,7 @@ The canonical brand-library structure is:
 ```text
 public/brand/
   README.md
-  hex-shield-*.webp / hex-shield-*.png  (generated)
+  sc-cube-*.webp / sc-cube-*.png  (generated)
   masters/
   website/
   facebook/
@@ -97,12 +97,13 @@ Generate a clean, photoreal, premium, overlay-safe asset that feels connected to
 
 ```text
 public/brand/README.md
-public/brand/hex-shield-64.webp
-public/brand/hex-shield-128.webp
-public/brand/hex-shield-128.png
-public/brand/hex-shield-192.webp
-public/brand/hex-shield-512.png
-public/brand/masters/concept-1-precision-hex-shield.png
+public/brand/sc-cube-64.webp
+public/brand/sc-cube-128.webp
+public/brand/sc-cube-128.png
+public/brand/sc-cube-192.webp
+public/brand/sc-cube-logo-512.png
+public/brand/masters/concept-2-sc-cube-lockup.png
+public/brand/masters/concept-2-sc-cube-mark.png
 public/brand/masters/hero-studio-daylight.jpg
 public/brand/masters/profile-stamp.png
 public/brand/masters/profile-stamp-3d-printing.png

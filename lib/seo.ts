@@ -99,7 +99,7 @@ export function getSiteJsonLd() {
         name: siteConfig.name,
         alternateName: "STL Laser Creations",
         url: canonicalHost,
-        logo: absoluteUrl("/brand/hex-shield-512.png"),
+        logo: absoluteUrl("/brand/sc-cube-logo-512.png"),
         image: absoluteUrl("/og-image.png"),
         description: siteConfig.description,
         email: contactLinks.email,

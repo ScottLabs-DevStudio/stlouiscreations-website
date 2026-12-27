@@ -23,7 +23,7 @@ public/
   og-image.png
   brand/
     README.md
-    hex-shield-*.webp / hex-shield-*.png  (generated)
+    sc-cube-*.webp / sc-cube-*.png  (generated)
     masters/
     website/
     facebook/
@@ -125,16 +125,16 @@ Use a Hybrid Brand Library approach:
 - Human presence is welcome, but keep people anonymous or secondary unless specifically requested.
 - Avoid distorted hands, clutter, fake readable UI text, and generic stock-photo energy.
 
-## Logo (Concept 1: Precision Hex Shield)
+## Logo (Concept 2: Sculptural SC Cube)
 
-The master is `public/brand/masters/concept-1-precision-hex-shield.png`. Run `node scripts/generate-brand-assets.mjs` to rebuild the navbar and footer renditions, the JSON-LD logo (`hex-shield-512.png`), `app/icon.png`, `app/apple-icon.png`, `public/favicon.ico`, `public/og-image.png`, and the hero photo (`public/images/brand/hero-studio-daylight.webp`, from `masters/hero-studio-daylight.jpg`).
+The masters are `public/brand/masters/concept-2-sc-cube-mark.png` (cube only) and `public/brand/masters/concept-2-sc-cube-lockup.png` (cube with the "ST. LOUIS CREATIONS" wordmark). Run `node scripts/generate-brand-assets.mjs` to rebuild the navbar and footer cube renditions, the JSON-LD logo (`sc-cube-logo-512.png`, full lockup on white), `app/icon.png`, `app/apple-icon.png`, `public/favicon.ico`, `public/og-image.png`, and the hero photo (`public/images/brand/hero-studio-daylight.webp`, from `masters/hero-studio-daylight.jpg`).
 
 ## Folder Structure
 
 ```text
 public/brand/
   README.md
-  hex-shield-*.webp / hex-shield-*.png  (generated)
+  sc-cube-*.webp / sc-cube-*.png  (generated)
   masters/
   website/
   facebook/
@@ -220,12 +220,13 @@ Generate a clean, photoreal, premium, overlay-safe asset that feels connected to
 
 ```text
 public/brand/README.md
-public/brand/hex-shield-64.webp
-public/brand/hex-shield-128.webp
-public/brand/hex-shield-128.png
-public/brand/hex-shield-192.webp
-public/brand/hex-shield-512.png
-public/brand/masters/concept-1-precision-hex-shield.png
+public/brand/sc-cube-64.webp
+public/brand/sc-cube-128.webp
+public/brand/sc-cube-128.png
+public/brand/sc-cube-192.webp
+public/brand/sc-cube-logo-512.png
+public/brand/masters/concept-2-sc-cube-lockup.png
+public/brand/masters/concept-2-sc-cube-mark.png
 public/brand/masters/hero-studio-daylight.jpg
 public/brand/masters/profile-stamp.png
 public/brand/masters/profile-stamp-3d-printing.png

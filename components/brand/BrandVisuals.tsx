@@ -41,34 +41,34 @@ const sourceAssets: Record<BrandSourceKind, { src: string; alt: string }> = {
   },
 };
 
-/** Concept 1 (Precision Hex Shield) renditions built by scripts/generate-brand-assets.mjs. */
-export const hexShieldAssets = {
+/** Concept 2 (Sculptural SC Cube) renditions built by scripts/generate-brand-assets.mjs. */
+export const scCubeAssets = {
   webp: [
-    { src: "/brand/hex-shield-64.webp", width: 54, height: 64 },
-    { src: "/brand/hex-shield-128.webp", width: 108, height: 128 },
-    { src: "/brand/hex-shield-192.webp", width: 162, height: 192 },
+    { src: "/brand/sc-cube-64.webp", width: 58, height: 64 },
+    { src: "/brand/sc-cube-128.webp", width: 115, height: 128 },
+    { src: "/brand/sc-cube-192.webp", width: 173, height: 192 },
   ],
-  png: { src: "/brand/hex-shield-128.png", width: 108, height: 128 },
+  png: { src: "/brand/sc-cube-128.png", width: 115, height: 128 },
 } as const;
 
 const lockupVariants = {
   header: {
-    mark: "h-11 w-[37px] sm:h-[52px] sm:w-11",
-    sizes: "(min-width: 640px) 44px, 37px",
+    mark: "h-11 w-10 sm:h-[52px] sm:w-[47px]",
+    sizes: "(min-width: 640px) 47px, 40px",
     name: "text-[19px] sm:text-[22px]",
     descriptor: false,
   },
   footer: {
-    mark: "h-16 w-[54px]",
-    sizes: "54px",
+    mark: "h-16 w-[58px]",
+    sizes: "58px",
     name: "text-xl",
     descriptor: true,
   },
 } as const;
 
-/** Decorative Concept 1 shield: WebP at 1x to 3x with a PNG fallback. */
-function HexShieldMark({ className, sizes }: { className: string; sizes: string }) {
-  const { webp, png } = hexShieldAssets;
+/** Decorative Concept 2 SC cube: WebP at 1x to 3x with a PNG fallback. */
+function ScCubeMark({ className, sizes }: { className: string; sizes: string }) {
+  const { webp, png } = scCubeAssets;
   return (
     <picture className="flex-none">
       <source
@@ -89,12 +89,12 @@ function HexShieldMark({ className, sizes }: { className: string; sizes: string 
   );
 }
 
-/** Concept 1 shield plus the "St. Louis Creations" wordmark; the footer adds the positioning line. */
+/** Concept 2 SC cube plus the "St. Louis Creations" wordmark; the footer adds the positioning line. */
 export function BrandLockup({ variant }: { variant: keyof typeof lockupVariants }) {
   const style = lockupVariants[variant];
   return (
     <span className="flex items-center gap-2.5 sm:gap-3">
-      <HexShieldMark className={style.mark} sizes={style.sizes} />
+      <ScCubeMark className={style.mark} sizes={style.sizes} />
       <span className="flex flex-col leading-tight">
         <strong
           className={cn(
