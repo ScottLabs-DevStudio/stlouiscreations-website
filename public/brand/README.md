@@ -40,8 +40,7 @@ The canonical brand-library structure is:
 ```text
 public/brand/
   README.md
-  logo.png
-  logo-original.png
+  sc-cube-*.webp / sc-cube-*.png  (generated)
   masters/
   website/
   facebook/
@@ -51,7 +50,7 @@ public/brand/
   x/
 ```
 
-Keep `public/brand/` for reusable brand assets. Website scene imagery that is already wired into app pages, such as `public/images/brand/hero-fabrication-studio.png`, stays in `public/images/brand/` unless code references are updated at the same time.
+Keep `public/brand/` for reusable brand assets. Website scene imagery that is already wired into app pages, such as `public/images/brand/hero-studio-daylight.webp`, stays in `public/images/brand/` unless code references are updated at the same time.
 
 Keep a source-family approach:
 
@@ -98,8 +97,14 @@ Generate a clean, photoreal, premium, overlay-safe asset that feels connected to
 
 ```text
 public/brand/README.md
-public/brand/logo-original.png
-public/brand/logo.png
+public/brand/sc-cube-64.webp
+public/brand/sc-cube-128.webp
+public/brand/sc-cube-128.png
+public/brand/sc-cube-192.webp
+public/brand/sc-cube-logo-512.png
+public/brand/masters/concept-2-sc-cube-lockup.png
+public/brand/masters/concept-2-sc-cube-mark.png
+public/brand/masters/hero-studio-daylight.jpg
 public/brand/masters/profile-stamp.png
 public/brand/masters/profile-stamp-3d-printing.png
 public/brand/masters/profile-stamp-combined.png
@@ -123,6 +128,6 @@ public/brand/x/.gitkeep
 Brand-relevant site imagery currently outside the generated brand library:
 
 ```text
-public/images/brand/hero-fabrication-studio.png
+public/images/brand/hero-studio-daylight.webp
 public/og-image.png
 ```
