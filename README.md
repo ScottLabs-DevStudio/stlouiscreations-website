@@ -42,7 +42,7 @@ Provision and verify this path in the approved Microsoft 365 and Vercel admin ru
 - Server-only variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FILAMENT_GUIDE_SIGNING_SECRET` (32+ characters). Without them the route answers 503 and logs only the missing variable names.
 - Lead notification: `LEAD_NOTIFY_ENABLED="true"` emails each lead to `LEAD_NOTIFY_TO` (default `contact@stlouiscreations.com`) through the same Microsoft Graph sender as quote delivery, so it also needs the four `MS_*` variables. The lead is never emailed.
 - Schema: `supabase/migrations/20261231000000_filament_guide_leads.sql` (RLS enabled, no anon or authenticated policies). Apply it to the Supabase project by hand; `npm run db:migrate` only targets the Neon `DATABASE_URL`.
-- The rate limit is stored in `filament_guide_rate_limit_events` as keyed hashes of client IPs. If that table is unreachable the route fails closed with 503.
+- The rate limit is stored in `filament_guide_rate_limit_events` as keyed hashes of client IPs. The `filament_guide_consume_rate_limit` function counts and records each attempt atomically under a per-key lock (execute granted to `service_role` only). If that table is unreachable the route fails closed with 503.
 - Assets: see [content/filament-guide/README.md](content/filament-guide/README.md). `npm run hero:build` regenerates the hero renditions, `npm run guide:photos` the landing-page photo renditions, and `npm run guide:pdf` the PDF.
 
 ## Telnyx inbound voicemail pilot

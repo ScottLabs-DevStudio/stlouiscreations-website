@@ -18,7 +18,12 @@ import {
 } from "@/lib/filament-guide/signed-link";
 import { DOWNLOAD_PATH } from "@/lib/filament-guide/signed-link-path";
 import { submitFilamentLead } from "@/lib/filament-guide/submit-lead";
-import type { LeadRow } from "@/lib/filament-guide/supabase-store";
+import {
+  createSupabaseRateLimitStore,
+  RATE_LIMIT_FUNCTION,
+  type LeadRow,
+} from "@/lib/filament-guide/supabase-store";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { GraphMailMessage } from "@/lib/microsoft-graph-mail";
 
 const NOW = new Date("2026-12-31T15:00:00.000Z");
@@ -137,6 +142,33 @@ test("rate limit allows five attempts per hour per key and reopens after the win
   assert.deepEqual(await checkRateLimit(store, "b", NOW), { allowed: true }, "other keys are unaffected");
   const afterWindow = new Date(NOW.getTime() + LEAD_RATE_LIMIT.windowMs + 5_000);
   assert.deepEqual(await checkRateLimit(store, "a", afterWindow), { allowed: true });
+});
+
+test("concurrent attempts from one key cannot pass the same count", async () => {
+  const store = createMemoryRateLimitStore();
+  const results = await Promise.all(Array.from({ length: 20 }, () => checkRateLimit(store, "a", NOW)));
+  assert.equal(results.filter((result) => result.allowed).length, LEAD_RATE_LIMIT.limit);
+});
+
+test("the Supabase rate limit is one atomic RPC and fails closed on errors", async () => {
+  const calls: unknown[] = [];
+  const client = (reply: { data: unknown; error: unknown }) =>
+    ({
+      rpc: async (name: string, args: unknown) => {
+        calls.push([name, args]);
+        return reply;
+      },
+    }) as unknown as SupabaseClient;
+
+  const open = createSupabaseRateLimitStore(client({ data: true, error: null }));
+  assert.deepEqual(await checkRateLimit(open, "k", NOW), { allowed: true });
+  assert.deepEqual(calls, [[RATE_LIMIT_FUNCTION, { p_key_hash: "k", p_limit: 5, p_window_seconds: 3600 }]]);
+
+  const full = createSupabaseRateLimitStore(client({ data: false, error: null }));
+  assert.deepEqual(await checkRateLimit(full, "k", NOW), { allowed: false, retryAfterSeconds: 3600 });
+
+  const broken = createSupabaseRateLimitStore(client({ data: null, error: { code: "42883" } }));
+  await assert.rejects(checkRateLimit(broken, "k", NOW), /rate-limit|42883/);
 });
 
 test("rate limit keys hash the client IP and prefer x-real-ip", () => {

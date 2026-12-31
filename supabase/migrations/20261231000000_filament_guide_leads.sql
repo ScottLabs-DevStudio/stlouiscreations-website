@@ -37,3 +37,34 @@ revoke all on table public.filament_guide_rate_limit_events from anon, authentic
 
 create index if not exists filament_guide_rate_limit_events_key_created_idx
   on public.filament_guide_rate_limit_events (key_hash, created_at desc);
+
+-- Count and record in one transaction under a per-key lock so concurrent
+-- submissions from one client cannot all pass the same count.
+create or replace function public.filament_guide_consume_rate_limit(
+  p_key_hash text,
+  p_limit integer,
+  p_window_seconds integer
+)
+returns boolean
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  recent integer;
+begin
+  perform pg_advisory_xact_lock(hashtextextended('filament_guide_rate_limit:' || p_key_hash, 0));
+  select count(*) into recent
+    from public.filament_guide_rate_limit_events
+    where key_hash = p_key_hash
+      and created_at >= now() - make_interval(secs => p_window_seconds);
+  if recent >= p_limit then
+    return false;
+  end if;
+  insert into public.filament_guide_rate_limit_events (key_hash) values (p_key_hash);
+  return true;
+end;
+$$;
+
+revoke all on function public.filament_guide_consume_rate_limit(text, integer, integer) from public, anon, authenticated;
+grant execute on function public.filament_guide_consume_rate_limit(text, integer, integer) to service_role;

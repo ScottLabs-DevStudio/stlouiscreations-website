@@ -3,6 +3,7 @@ import type { RateLimitStore } from "@/lib/filament-guide/rate-limit";
 
 export const LEADS_TABLE = "filament_guide_leads";
 export const RATE_LIMIT_TABLE = "filament_guide_rate_limit_events";
+export const RATE_LIMIT_FUNCTION = "filament_guide_consume_rate_limit";
 
 export type LeadRow = {
   name: string;
@@ -41,23 +42,22 @@ export async function insertLead(client: SupabaseClient, row: LeadRow) {
   if (error) throw new LeadStoreError("insert", safeCode(error.code));
 }
 
-/** Rate-limit attempts stored as hashed keys in Supabase. */
+/**
+ * Rate-limit attempts stored as hashed keys in Supabase. The check and insert
+ * run in one database function under a per-key advisory lock, so concurrent
+ * requests from one client cannot overshoot the limit. Windows use the
+ * database clock.
+ */
 export function createSupabaseRateLimitStore(client: SupabaseClient): RateLimitStore {
   return {
-    async countSince(key, since) {
-      const { count, error } = await client
-        .from(RATE_LIMIT_TABLE)
-        .select("id", { count: "exact", head: true })
-        .eq("key_hash", key)
-        .gte("created_at", since.toISOString());
-      if (error || count === null) throw new LeadStoreError("rate-limit", safeCode(error?.code));
-      return count;
-    },
-    async record(key, at) {
-      const { error } = await client
-        .from(RATE_LIMIT_TABLE)
-        .insert({ key_hash: key, created_at: at.toISOString() });
-      if (error) throw new LeadStoreError("rate-limit", safeCode(error.code));
+    async consume(key, _now, limit, windowMs) {
+      const { data, error } = await client.rpc(RATE_LIMIT_FUNCTION, {
+        p_key_hash: key,
+        p_limit: limit,
+        p_window_seconds: Math.ceil(windowMs / 1000),
+      });
+      if (error || typeof data !== "boolean") throw new LeadStoreError("rate-limit", safeCode(error?.code));
+      return data;
     },
   };
 }
