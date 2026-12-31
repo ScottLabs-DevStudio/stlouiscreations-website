@@ -43,6 +43,12 @@ export const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    // The gated guide is read with fs at request time, so tracing cannot see it.
+    outputFileTracingIncludes: {
+      "/api/filament-guide/download": ["./private/filament-guide/*.pdf"],
+    },
+  },
   images: {
     remotePatterns: [
       {

@@ -4,7 +4,7 @@
  * content changes. Never derive them from the build clock.
  */
 export const contentLastModified = {
-  home: "2026-12-21",
+  home: "2026-12-31",
   services: "2026-07-16",
   materials: "2026-06-03",
   materialDetail: "2026-06-03",
@@ -15,6 +15,7 @@ export const contentLastModified = {
   productCatalog: "2026-11-28",
   about: "2026-06-03",
   contact: "2026-07-16",
+  filamentGuide: "2026-12-31",
   topics: "2026-06-03",
   topicHubs: "2026-06-03",
   terms: "2026-12-21",

@@ -8,6 +8,12 @@ import {
   GraphMailError,
   type GraphMailMessage,
 } from "@/lib/microsoft-graph-mail";
+import {
+  readLimitedBody,
+  requestMediaType,
+  requestOriginHeader,
+  requestTargetOrigin,
+} from "@/lib/http/request-guards";
 
 export const MAX_CONTACT_BODY_BYTES = 32 * 1024;
 
@@ -39,126 +45,24 @@ function isFilledHoneypot(payload: unknown) {
   return typeof website === "string" && website.trim().length > 0;
 }
 
-function singleForwardedValue(request: Request, headerName: string) {
-  if (!request.headers.has(headerName)) return { state: "absent" } as const;
-
-  const value = request.headers.get(headerName)?.trim();
-  if (!value || value.includes(",")) return { state: "invalid" } as const;
-
-  return { state: "valid", value } as const;
-}
-
-function canonicalTargetOrigin(request: Request) {
-  const forwardedProtocol = singleForwardedValue(request, "x-forwarded-proto");
-  if (forwardedProtocol.state === "invalid") return undefined;
-
-  const protocol =
-    forwardedProtocol.state === "valid"
-      ? forwardedProtocol.value
-      : new URL(request.url).protocol.slice(0, -1);
-  if (protocol !== "http" && protocol !== "https") return undefined;
-
-  const forwardedHost = singleForwardedValue(request, "x-forwarded-host");
-  if (forwardedHost.state === "invalid") return undefined;
-
-  const host =
-    forwardedHost.state === "valid"
-      ? forwardedHost.value
-      : request.headers.get("host")?.trim() || new URL(request.url).host;
-  if (!host || host.includes(",")) return undefined;
-
-  const candidateOrigin = `${protocol}://${host}`;
-  try {
-    const parsedTarget = new URL(candidateOrigin);
-    return parsedTarget.origin === candidateOrigin ? parsedTarget.origin : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 function hasSameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
+  const origin = requestOriginHeader(request);
   if (!origin) return false;
 
-  let parsedOrigin: URL;
-  try {
-    parsedOrigin = new URL(origin);
-  } catch {
-    return false;
-  }
-
-  if (
-    (parsedOrigin.protocol !== "http:" && parsedOrigin.protocol !== "https:") ||
-    origin !== parsedOrigin.origin
-  ) {
-    return false;
-  }
-
-  const targetOrigin = canonicalTargetOrigin(request);
   const canonicalOrigin = new URL(siteConfig.url).origin;
-  return (
-    parsedOrigin.origin === canonicalOrigin && targetOrigin === canonicalOrigin
-  );
+  return origin === canonicalOrigin && requestTargetOrigin(request) === canonicalOrigin;
 }
 
 export function createContactPostHandler(dependencies: ContactHandlerDependencies) {
   return async function post(request: Request) {
-    const mediaType = request.headers
-      .get("content-type")
-      ?.split(";", 1)[0]
-      ?.trim()
-      .toLowerCase();
-    if (mediaType !== "application/json") return invalidResponse();
+    if (requestMediaType(request) !== "application/json") return invalidResponse();
 
     if (!hasSameOrigin(request)) return rejectedResponse();
 
-    const declaredLength = request.headers.get("content-length");
-    if (declaredLength !== null) {
-      const parsedLength = Number(declaredLength);
-      if (!Number.isSafeInteger(parsedLength) || parsedLength < 0) {
-        return invalidResponse();
-      }
-      if (parsedLength > MAX_CONTACT_BODY_BYTES) return tooLargeResponse();
-    }
-
-    let rawBody = "";
-    if (request.body) {
-      let reader: ReadableStreamDefaultReader<Uint8Array>;
-      try {
-        reader = request.body.getReader();
-      } catch {
-        return invalidResponse();
-      }
-      const chunks: Uint8Array[] = [];
-      let bodyLength = 0;
-
-      try {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          if (value.byteLength > MAX_CONTACT_BODY_BYTES - bodyLength) {
-            void reader.cancel().catch(() => undefined);
-            return tooLargeResponse();
-          }
-
-          chunks.push(value);
-          bodyLength += value.byteLength;
-        }
-
-        const bytes = new Uint8Array(bodyLength);
-        let offset = 0;
-        for (const chunk of chunks) {
-          bytes.set(chunk, offset);
-          offset += chunk.byteLength;
-        }
-        rawBody = new TextDecoder().decode(bytes);
-      } catch {
-        return invalidResponse();
-      } finally {
-        reader.releaseLock();
-      }
-    }
+    const body = await readLimitedBody(request, MAX_CONTACT_BODY_BYTES);
+    if (body.state === "too-large") return tooLargeResponse();
+    if (body.state === "invalid") return invalidResponse();
+    const rawBody = body.text;
 
     let payload: unknown;
     try {

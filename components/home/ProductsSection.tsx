@@ -10,7 +10,7 @@ export default function ProductsSection() {
       <div className="max-w-7xl mx-auto px-6">
         <FadeUpSection className="text-center mb-14">
           <AnimatedHeading
-            text="Corporate Gifts, Awards, and Fundraiser Products"
+            text="3D Printed Parts, Corporate Gifts, and Fundraiser Products"
             as="h2"
             className="font-display text-3xl md:text-[2.5rem] md:leading-tight font-extrabold tracking-tight"
           />
@@ -53,15 +53,15 @@ export default function ProductsSection() {
 
         <FadeUpSection className="mt-10 rounded-card border border-border bg-background p-8 shadow-card">
           <h2 className="font-display text-2xl font-extrabold">
-            Bulk Corporate Gifts and Fundraiser Items in the St. Louis Metro
+            3D Printing, Bulk Corporate Gifts, and Fundraisers in the St. Louis Metro
           </h2>
           <p className="mt-4 text-muted leading-relaxed">
-            St. Louis businesses and groups searching for bulk corporate gifts
-            or fundraiser items nearby can order engraved wood, leather, glass,
-            metal, and slate pieces from St. Louis Creations. That covers
-            corporate gifts, awards, drinkware, and fundraiser products, and
-            each order is proofed before production. Not sure which material
-            fits? Ask us when you send your quote request.
+            Businesses and groups in the St. Louis Metro can order custom parts,
+            prototypes, and volume print runs from St. Louis Creations, along
+            with laser engraved wood, leather, glass, metal, and slate pieces.
+            These include corporate gifts, awards, drinkware, and fundraiser
+            products. Every order gets a proof before production. If you&apos;re
+            unsure about a material, ask when you send your quote request.
           </p>
         </FadeUpSection>
       </div>

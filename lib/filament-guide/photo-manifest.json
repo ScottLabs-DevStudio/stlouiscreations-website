@@ -1,0 +1,162 @@
+{
+  "abs.jpg": {
+    "width": 1456,
+    "height": 1456,
+    "avif": [
+      {
+        "src": "/images/filament-guide/abs-480.avif",
+        "width": 480
+      },
+      {
+        "src": "/images/filament-guide/abs-960.avif",
+        "width": 960
+      },
+      {
+        "src": "/images/filament-guide/abs-1440.avif",
+        "width": 1440
+      }
+    ],
+    "webp": [
+      {
+        "src": "/images/filament-guide/abs-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/images/filament-guide/abs-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/images/filament-guide/abs-1440.webp",
+        "width": 1440
+      }
+    ]
+  },
+  "hero-2.jpg": {
+    "width": 1920,
+    "height": 1546,
+    "avif": [
+      {
+        "src": "/images/filament-guide/hero-2-480.avif",
+        "width": 480
+      },
+      {
+        "src": "/images/filament-guide/hero-2-960.avif",
+        "width": 960
+      },
+      {
+        "src": "/images/filament-guide/hero-2-1440.avif",
+        "width": 1440
+      }
+    ],
+    "webp": [
+      {
+        "src": "/images/filament-guide/hero-2-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/images/filament-guide/hero-2-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/images/filament-guide/hero-2-1440.webp",
+        "width": 1440
+      }
+    ]
+  },
+  "petg.jpg": {
+    "width": 2400,
+    "height": 1800,
+    "avif": [
+      {
+        "src": "/images/filament-guide/petg-480.avif",
+        "width": 480
+      },
+      {
+        "src": "/images/filament-guide/petg-960.avif",
+        "width": 960
+      },
+      {
+        "src": "/images/filament-guide/petg-1440.avif",
+        "width": 1440
+      }
+    ],
+    "webp": [
+      {
+        "src": "/images/filament-guide/petg-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/images/filament-guide/petg-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/images/filament-guide/petg-1440.webp",
+        "width": 1440
+      }
+    ]
+  },
+  "pla.jpg": {
+    "width": 2400,
+    "height": 1607,
+    "avif": [
+      {
+        "src": "/images/filament-guide/pla-480.avif",
+        "width": 480
+      },
+      {
+        "src": "/images/filament-guide/pla-960.avif",
+        "width": 960
+      },
+      {
+        "src": "/images/filament-guide/pla-1440.avif",
+        "width": 1440
+      }
+    ],
+    "webp": [
+      {
+        "src": "/images/filament-guide/pla-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/images/filament-guide/pla-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/images/filament-guide/pla-1440.webp",
+        "width": 1440
+      }
+    ]
+  },
+  "silk-pla.jpg": {
+    "width": 1800,
+    "height": 2400,
+    "avif": [
+      {
+        "src": "/images/filament-guide/silk-pla-480.avif",
+        "width": 480
+      },
+      {
+        "src": "/images/filament-guide/silk-pla-960.avif",
+        "width": 960
+      },
+      {
+        "src": "/images/filament-guide/silk-pla-1440.avif",
+        "width": 1440
+      }
+    ],
+    "webp": [
+      {
+        "src": "/images/filament-guide/silk-pla-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/images/filament-guide/silk-pla-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/images/filament-guide/silk-pla-1440.webp",
+        "width": 1440
+      }
+    ]
+  }
+}

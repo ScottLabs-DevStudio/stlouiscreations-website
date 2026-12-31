@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import {
   businessFacts,
   contactLinks,
+  homeMetadata,
   productCategories,
   services,
   siteConfig,
@@ -101,7 +102,7 @@ export function getSiteJsonLd() {
         url: canonicalHost,
         logo: absoluteUrl("/brand/sc-cube-logo-512.png"),
         image: absoluteUrl("/og-image.png"),
-        description: siteConfig.description,
+        description: homeMetadata.description,
         email: contactLinks.email,
         telephone: businessFacts.phone.schema,
         sameAs,

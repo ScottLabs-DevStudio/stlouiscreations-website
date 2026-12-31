@@ -1,0 +1,78 @@
+{
+  "desktop": {
+    "width": 2560,
+    "height": 1440,
+    "avif": [
+      {
+        "src": "/images/hero/hero-desktop-1280.avif",
+        "width": 1280
+      },
+      {
+        "src": "/images/hero/hero-desktop-1920.avif",
+        "width": 1920
+      },
+      {
+        "src": "/images/hero/hero-desktop-2560.avif",
+        "width": 2560
+      }
+    ],
+    "webp": [
+      {
+        "src": "/images/hero/hero-desktop-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/images/hero/hero-desktop-1920.webp",
+        "width": 1920
+      },
+      {
+        "src": "/images/hero/hero-desktop-2560.webp",
+        "width": 2560
+      }
+    ],
+    "objectPosition": "74% center",
+    "alt": "Production batch of cobalt 3D-printed brackets and gears on a bright studio surface, with a green bearing block, a gray enclosure, a green lattice tray, and engraved cobalt tumblers, slate coasters, and a notebook behind.",
+    "source": "option-d-desktop.webp"
+  },
+  "mobile": {
+    "width": 1080,
+    "height": 1350,
+    "avif": [
+      {
+        "src": "/images/hero/hero-mobile-540.avif",
+        "width": 540
+      },
+      {
+        "src": "/images/hero/hero-mobile-810.avif",
+        "width": 810
+      },
+      {
+        "src": "/images/hero/hero-mobile-1080.avif",
+        "width": 1080
+      }
+    ],
+    "webp": [
+      {
+        "src": "/images/hero/hero-mobile-540.webp",
+        "width": 540
+      },
+      {
+        "src": "/images/hero/hero-mobile-810.webp",
+        "width": 810
+      },
+      {
+        "src": "/images/hero/hero-mobile-1080.webp",
+        "width": 1080
+      }
+    ],
+    "objectPosition": "center",
+    "alt": "Metal 3D printer nozzle laying cobalt filament on a cobalt printed SC cube, with an engraved cobalt tumbler and a slate coaster behind.",
+    "source": "option-d-mobile.webp"
+  },
+  "partsCard": {
+    "src": "/images/hero/parts-card.webp",
+    "width": 1200,
+    "height": 750,
+    "source": "option-d-desktop.webp"
+  }
+}

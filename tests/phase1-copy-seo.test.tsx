@@ -29,9 +29,9 @@ const pages = [
   {
     path: "/",
     meta: homeMeta,
-    rendered: "St. Louis Laser Engraving: Corporate Gifts & Bulk Orders",
+    rendered: "St. Louis 3D Printing & Laser Engraving | Bulk Orders",
     description:
-      "Laser Engraving in St. Louis for corporate gifts, fundraisers, and bulk orders. St. Louis Creations serves St. Louis, MO / St. Louis Metro. Start a quote.",
+      "St. Louis Creations offers 3D printing for custom parts and prototypes, plus laser engraved corporate gifts and fundraiser orders in the St. Louis Metro.",
   },
   {
     path: "/services",
@@ -146,7 +146,7 @@ test("Open Graph and Twitter titles equal the full branded title", () => {
 test("Phase 1 pages render the approved H1s", () => {
   const rendered = renderedPages;
   const expected: Record<string, string> = {
-    "/": "Laser Engraving for Corporate Gifts and Fundraisers in St. Louis",
+    "/": "3D printing and laser engraving for business",
     "/services": "Laser Engraving Services in St. Louis for Corporate Gifts and Bulk Orders",
     "/about": "A Veteran-Owned Studio for Corporate Gifts and Fundraisers in St. Louis",
     "/materials": "Materials for Corporate Gifts, Fundraisers, and Bulk Orders",
@@ -178,8 +178,12 @@ test("/services keeps the engraving anchor and every 3D printing topic guide lin
 
 test("engraving intent links in-body to /services#engraving from every Phase 1 page", () => {
   const rendered = renderedPages;
+  assert.match(
+    rendered["/"],
+    /<a[^>]*href="\/services"[^>]*>See 3D printing and engraving services/,
+    "home's combined 3D printing and engraving card links the whole services page",
+  );
   for (const path of [
-    "/",
     "/fundraisers",
     "/shop",
     "/catalogs",
@@ -285,11 +289,14 @@ test("llms.txt matches the approved positioning and page descriptions", () => {
   }
 });
 
-test("site JSON-LD describes the corporate gift and fundraiser positioning", () => {
+test("site JSON-LD describes 3D printing and laser engraving with the home description", () => {
   const graph = getSiteJsonLd()["@graph"] as Array<Record<string, unknown>>;
-  const business = graph.find((node) => (node["@type"] as string[]).includes?.("LocalBusiness"));
+  const business = graph.find((node) => (node["@type"] as string[]).includes?.("Organization"));
   assert.ok(business);
-  assert.equal(business.description, siteConfig.description);
+  assert.equal(business.description, homeMeta.description);
+  assert.match(String(business.description), /3D printing/);
+  assert.match(String(business.description), /laser engraved/);
+  assert.notEqual(business.description, siteConfig.description, "control: no longer the engraving-only site description");
   assert.ok(JSON.stringify(business.areaServed).includes("St. Louis Metro"));
 });
 
