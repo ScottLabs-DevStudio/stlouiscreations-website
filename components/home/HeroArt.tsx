@@ -51,11 +51,14 @@ export function HeroArtPreload() {
 
 /**
  * Must render inside a `relative` hero section with no positioned ancestor in
- * between: at xl it becomes `absolute inset-0` against that section.
+ * between: at xl it becomes `absolute inset-0` against that section. Below
+ * 640px the caption stops 64px short of the column, whose 20px gutter matches
+ * the fixed chat launcher's offset, so the 64px launcher never covers it.
  */
 export default function HeroArt() {
   const { desktop, mobile, alt, disclosure } = heroArt;
-  const fallback = desktop.webp.find((variant) => variant.width >= 1920) ?? desktop.webp.at(-1)!;
+  // The <img> carries the mobile crop's size; each <source> declares its own.
+  const fallback = mobile.webp.at(-1)!;
   const positions = {
     "--hero-mobile-position": mobile.objectPosition,
     "--hero-desktop-position": desktop.objectPosition,
@@ -63,7 +66,7 @@ export default function HeroArt() {
 
   return (
     <>
-      <div className="relative mx-auto mt-7 aspect-[4/5] w-full max-w-[560px] overflow-hidden rounded-[18px] bg-surface shadow-[0_24px_48px_-24px_rgba(15,23,42,0.35)] xl:absolute xl:inset-0 xl:-z-10 xl:mt-0 xl:aspect-auto xl:max-w-none xl:rounded-none xl:shadow-none">
+      <div className="relative order-3 mx-auto mt-8 aspect-[4/5] w-full max-w-[560px] overflow-hidden rounded-[18px] bg-surface shadow-[0_24px_48px_-24px_rgba(15,23,42,0.35)] xl:absolute xl:inset-0 xl:-z-10 xl:mt-0 xl:aspect-auto xl:max-w-none xl:rounded-none xl:shadow-none">
         <picture>
           <source
             type="image/avif"
@@ -83,6 +86,7 @@ export default function HeroArt() {
           />
           <source
             type="image/avif"
+            media={HERO_DESKTOP_MEDIA}
             srcSet={srcSet(desktop.avif)}
             sizes={HERO_DESKTOP_SIZES}
             width={desktop.width}
@@ -90,6 +94,7 @@ export default function HeroArt() {
           />
           <source
             type="image/webp"
+            media={HERO_DESKTOP_MEDIA}
             srcSet={srcSet(desktop.webp)}
             sizes={HERO_DESKTOP_SIZES}
             width={desktop.width}
@@ -98,8 +103,8 @@ export default function HeroArt() {
           {/* eslint-disable-next-line @next/next/no-img-element -- art-directed <picture> with pre-encoded AVIF/WebP; next/image cannot emit typed sources */}
           <img
             src={fallback.src}
-            width={desktop.width}
-            height={desktop.height}
+            width={mobile.width}
+            height={mobile.height}
             alt={alt}
             fetchPriority="high"
             style={positions}
@@ -107,7 +112,7 @@ export default function HeroArt() {
           />
         </picture>
       </div>
-      <p className="mx-auto mt-2 max-w-[560px] text-center text-xs text-muted xl:absolute xl:bottom-auto xl:right-6 xl:top-[6.5rem] xl:mt-0 xl:max-w-none xl:rounded-full xl:bg-white/85 xl:px-3 xl:py-1 xl:text-right">
+      <p className="order-3 ml-0 mr-16 mt-2 max-w-[560px] text-left text-xs text-muted sm:mx-auto sm:w-full sm:text-center xl:absolute xl:w-auto xl:bottom-auto xl:right-6 xl:top-[6.5rem] xl:mt-0 xl:max-w-none xl:rounded-full xl:bg-white/85 xl:px-3 xl:py-1 xl:text-right">
         {disclosure}
       </p>
     </>

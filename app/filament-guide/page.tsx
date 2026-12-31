@@ -128,12 +128,9 @@ export default function FilamentGuidePage() {
         </div>
       </section>
 
-      <section id="image-credits" className="border-t border-border bg-surface py-12" aria-labelledby="image-credits-heading">
+      <section id="image-credits" className="border-t border-border bg-surface py-12" aria-label="Image credits">
         <div className="mx-auto max-w-7xl px-5 text-[13px] leading-relaxed text-muted sm:px-6">
-          <h2 id="image-credits-heading" className="font-display text-base font-bold text-text">
-            Image credits
-          </h2>
-          <p className="mt-2">{CREDITS_NOTE}</p>
+          <p>{CREDITS_NOTE}</p>
           <ul className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
             {credits.map((credit) => (
               <li key={credit.file} data-credit-file={credit.file}>

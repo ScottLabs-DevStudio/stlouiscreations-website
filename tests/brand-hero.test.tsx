@@ -163,8 +163,15 @@ test("hero art is an art-directed, sized, high-priority picture with preloads", 
   assert.match(sources[0], /type="image\/avif"/, "AVIF is offered before WebP");
 
   const img = picture.match(/<img[^>]*>/)?.[0] ?? "";
-  assert.match(img, new RegExp(`width="${heroArtManifest.desktop.width}"`));
-  assert.match(img, new RegExp(`height="${heroArtManifest.desktop.height}"`));
+  assert.match(img, /width="1080"/, "the <img> reports the mobile crop size");
+  assert.match(img, /height="1350"/);
+  assert.match(img, /src="\/images\/hero\/hero-mobile-1080\.webp"/);
+  const desktopSources = sources.filter((tag) => tag.includes('media="(min-width: 1280px)"'));
+  assert.equal(desktopSources.length, 2, "desktop sources are media-gated");
+  for (const tag of desktopSources) {
+    assert.match(tag, /width="2560"/);
+    assert.match(tag, /height="1440"/);
+  }
   assert.match(img, /fetchPriority="high"|fetchpriority="high"/);
   assert.doesNotMatch(img, /loading="lazy"/);
   assert.ok(img.includes(`alt="${heroArtManifest.alt}"`), "alt text from HERO-SPEC.md");
@@ -201,4 +208,30 @@ test("hero renders the approved hero.md copy and carries no numeric stats", () =
   const trust = heroHtml.match(/<ul[\s\S]*?<\/ul>/)?.[0] ?? "";
   assert.equal((trust.match(/<li/g) ?? []).length, 3);
   for (const chip of heroCopy.proofChips) assert.ok(trust.includes(chip), `proof chip ${chip}`);
+});
+
+test("below xl the hero reads H1, subhead, chips, CTAs, then the render", () => {
+  const position = (pattern: RegExp, label: string) => {
+    const index = heroHtml.search(pattern);
+    assert.ok(index >= 0, `${label} renders`);
+    return index;
+  };
+  const order = [
+    position(/<h1/, "H1"),
+    position(new RegExp(heroCopy.subhead.slice(0, 40).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), "subhead"),
+    position(/<ul class="order-1 /, "chips"),
+    position(/<div class="order-2 /, "CTAs"),
+    position(/<picture/, "render"),
+  ];
+  assert.deepEqual(order, order.toSorted((a, b) => a - b), "DOM order matches the mobile reading order");
+  assert.match(heroHtml, /<ul class="order-1 [^"]*xl:order-2/, "chips follow the CTAs at xl");
+  assert.match(heroHtml, /<div class="order-2 [^"]*xl:order-1/, "CTAs lead at xl");
+});
+
+test("home links the free filament guide from the materials section, and llms.txt lists it", () => {
+  const materials = homeHtml.match(/Materials We Engrave[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(materials, /<a[^>]*href="\/filament-guide"[^>]*>Free Filament Guide<\/a>/);
+  assert.doesNotMatch(heroHtml, /href="\/filament-guide"/, "the hero stays uncluttered");
+  const llms = readFileSync(resolve(root, "public/llms.txt"), "utf8");
+  assert.match(llms, /\]\(https:\/\/www\.stlouiscreations\.com\/filament-guide\): /);
 });

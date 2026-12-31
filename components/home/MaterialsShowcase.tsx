@@ -36,15 +36,23 @@ export default function MaterialsShowcase() {
           ))}
         </ul>
 
-        <Link
-          href="/materials"
-          className="mt-8 inline-flex items-center gap-1.5 font-display text-sm font-bold text-primary hover:text-primary-hover"
-        >
-          See all materials
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="h-4 w-4" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-          </svg>
-        </Link>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link
+            href="/materials"
+            className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-primary hover:text-primary-hover"
+          >
+            See all materials
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="h-4 w-4" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+            </svg>
+          </Link>
+          <Link
+            href="/filament-guide"
+            className="font-display text-sm font-bold text-muted underline underline-offset-4 hover:text-primary"
+          >
+            Free Filament Guide
+          </Link>
+        </div>
       </div>
     </section>
   );

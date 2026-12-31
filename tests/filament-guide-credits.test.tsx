@@ -83,6 +83,8 @@ test("/filament-guide credits every photo it shows and links to the credits", ()
   assert.ok(shown.has("hero-2.jpg") && !shown.has("hero-1.jpg"));
   assert.match(html, /<section[^>]*id="image-credits"/);
   assert.match(html, /<a[^>]*href="#image-credits"[^>]*>Image credits<\/a>/);
+  assert.match(html, /<section[^>]*id="image-credits"[^>]*aria-label="Image credits"/);
+  assert.equal(html.match(/>Image credits</g)?.length, 1, "the credits label appears once, as the jump link");
   for (const file of Array.from(shown)) {
     const source = sources.get(file)!;
     assert.ok(html.includes(`href="${source.licenseUrl}"`), `${file} links its license`);
