@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { readFilamentLeadConfig, readSigningSecret } from "@/lib/filament-guide/config";
 import { createDownloadGetHandler, GUIDE_DOWNLOAD_FILENAME } from "@/lib/filament-guide/download-handler";
@@ -307,4 +309,21 @@ test("browser submit helper accepts only same-site download paths and never thro
     throw new TypeError("network down");
   });
   assert.equal(offline.ok, false);
+});
+
+test("supabase migrations lock the rate-limit identity sequence like its tables", () => {
+  const dir = join(process.cwd(), "supabase/migrations");
+  const files = readdirSync(dir).filter((name) => name.endsWith(".sql")).sort();
+  const base = files.indexOf("20261231000000_filament_guide_leads.sql");
+  const followUp = files.find((name) => name.includes("rate_limit_sequence_revoke"));
+  assert.ok(base >= 0 && followUp, "both migrations exist");
+  assert.ok(files.indexOf(followUp) > base, "the revoke runs after the table is created");
+
+  const sql = readFileSync(join(dir, followUp), "utf8");
+  assert.match(sql, /pg_get_serial_sequence\('public\.filament_guide_rate_limit_events', 'id'\)/);
+  assert.match(sql, /revoke all on sequence %s from anon, authenticated/);
+  assert.doesNotMatch(sql, /\bgrant\b/i, "control: the follow-up grants nothing");
+
+  const tables = readFileSync(join(dir, files[base]), "utf8");
+  assert.match(tables, /revoke all on table public\.filament_guide_rate_limit_events from anon, authenticated/);
 });

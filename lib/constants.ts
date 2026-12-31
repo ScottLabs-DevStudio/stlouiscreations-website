@@ -1,3 +1,5 @@
+import heroArt from "@/lib/hero/hero-art.json";
+
 export const siteConfig = {
   name: "St. Louis Creations",
   descriptor: "Corporate Gifts and Fundraisers",
@@ -10,9 +12,9 @@ export const siteConfig = {
 
 /** Homepage title (rendered outside the layout template) and meta description. */
 export const homeMetadata = {
-  title: "St. Louis Laser Engraving: Corporate Gifts & Bulk Orders",
+  title: "St. Louis 3D Printing & Laser Engraving | Bulk Orders",
   description:
-    "Laser Engraving in St. Louis for corporate gifts, fundraisers, and bulk orders. St. Louis Creations serves St. Louis, MO / St. Louis Metro. Start a quote.",
+    "St. Louis Creations offers 3D printing for custom parts and prototypes, plus laser engraved corporate gifts and fundraiser orders in the St. Louis Metro.",
 };
 
 export const navLinks = [
@@ -29,17 +31,17 @@ export const navLinks = [
 
 export const services = [
   {
-    title: "Bulk Laser Engraving",
+    title: "Custom 3D Printing and Laser Engraving",
     description:
-      "Names, logos, sponsor marks, and artwork engraved across the full order on wood, leather, glass, metal, slate, acrylic, and more. You approve one proof up front, and the order is produced to match it.",
+      "We 3D print custom parts, prototypes, and volume print runs. For laser engraving, we put names, logos, and sponsor marks on wood, leather, glass, metal, slate, and acrylic. You approve one proof before the full order.",
     icon: "engraving",
-    href: "/services#engraving",
-    links: [{ label: "Laser engraving services", href: "/services#engraving" }],
+    href: "/services",
+    links: [{ label: "See 3D printing and engraving services", href: "/services" }],
   },
   {
     title: "Fundraiser Products",
     description:
-      "Engraved products for schools, teams, clubs, nonprofits, and local groups. Choose items and quantities, send artwork and sponsor details, and receive finished pieces ready to sell or distribute.",
+      "Fundraiser products for schools, teams, clubs, nonprofits, and local groups, available as 3D print runs or engraved items. Send your quantities, artwork, and sponsor details, and receive finished pieces ready to sell or distribute.",
     icon: "fundraiser",
     href: "/fundraisers",
     links: [{ label: "Fundraiser products", href: "/fundraisers" }],
@@ -47,7 +49,7 @@ export const services = [
   {
     title: "Corporate Gifts and Awards",
     description:
-      "Branded drinkware, plaques, trophies, and client gifts for events, recognition, and gifting programs. Pick products from the shop or start with one of our six catalogs.",
+      "Branded drinkware, plaques, trophies, and 3D printed client gifts for events, recognition, and gifting programs. Pick products from the shop or start with one of our six catalogs.",
     icon: "gift",
     href: "/shop?category=corporate",
     links: [
@@ -79,12 +81,12 @@ export const productCategories = [
     linkLabel: "Shop drinkware",
   },
   {
-    title: "Wood, Slate & Display Pieces",
+    title: "3D Printed Parts & Prototypes",
     description:
-      "Coasters, boards, and home goods, plus display pieces for donor gifts, branded decor, and fundraiser sales.",
-    image: "/images/materials/wood.png",
-    href: "/shop?category=wood-slate",
-    linkLabel: "Shop wood and slate",
+      "Custom parts for your business or organization, prototypes to review a design, and volume print runs for gifts, events, and fundraisers.",
+    image: heroArt.partsCard.src,
+    href: "/contact",
+    linkLabel: "Request a 3D printing quote",
   },
   {
     title: "Awards & Recognition",
@@ -97,7 +99,7 @@ export const productCategories = [
   {
     title: "Corporate Gifts",
     description:
-      "Engraved gifts for clients, employees, and events, produced in bulk with the same design across the order.",
+      "Engraved gifts for clients, employees, and events, produced in bulk with the same design across the order. Ask us about 3D printed gifts too.",
     image: "/images/materials/metal.png",
     href: "/shop?category=corporate",
     linkLabel: "Shop corporate gifts",
@@ -105,7 +107,7 @@ export const productCategories = [
   {
     title: "Fundraiser Products",
     description:
-      "Water bottles, wood and slate gifts, plaques, and medals for school, team, club, and nonprofit fundraisers.",
+      "Water bottles, wood and slate gifts, plaques, and medals for school, team, club, and nonprofit fundraisers. Ask about 3D printed fundraiser items as well.",
     image: "/images/products/polar-camel/ltm7253.png",
     href: "/shop?category=fundraiser",
     linkLabel: "See fundraiser options",
@@ -115,9 +117,8 @@ export const productCategories = [
 /** Homepage stats strip. Values are plain text so server HTML never shows a placeholder count. */
 export const valueProps = [
   {
-    label: "8 Material Families",
-    description:
-      "Acrylic, wood, glass, metal, leather, stone, slate and tile, fabric, and rubber",
+    label: "3D Printing and Engraving",
+    description: "Custom parts, prototypes, volume print runs, and engraved bulk orders",
   },
   {
     label: "Corporate and Fundraiser Orders",

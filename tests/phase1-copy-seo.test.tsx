@@ -29,9 +29,9 @@ const pages = [
   {
     path: "/",
     meta: homeMeta,
-    rendered: "St. Louis Laser Engraving: Corporate Gifts & Bulk Orders",
+    rendered: "St. Louis 3D Printing & Laser Engraving | Bulk Orders",
     description:
-      "Laser Engraving in St. Louis for corporate gifts, fundraisers, and bulk orders. St. Louis Creations serves St. Louis, MO / St. Louis Metro. Start a quote.",
+      "St. Louis Creations offers 3D printing for custom parts and prototypes, plus laser engraved corporate gifts and fundraiser orders in the St. Louis Metro.",
   },
   {
     path: "/services",
@@ -146,7 +146,7 @@ test("Open Graph and Twitter titles equal the full branded title", () => {
 test("Phase 1 pages render the approved H1s", () => {
   const rendered = renderedPages;
   const expected: Record<string, string> = {
-    "/": "Corporate gifts, fundraiser products, and bulk runs",
+    "/": "3D printing and laser engraving for business",
     "/services": "Laser Engraving Services in St. Louis for Corporate Gifts and Bulk Orders",
     "/about": "A Veteran-Owned Studio for Corporate Gifts and Fundraisers in St. Louis",
     "/materials": "Materials for Corporate Gifts, Fundraisers, and Bulk Orders",
@@ -178,8 +178,12 @@ test("/services keeps the engraving anchor and every 3D printing topic guide lin
 
 test("engraving intent links in-body to /services#engraving from every Phase 1 page", () => {
   const rendered = renderedPages;
+  assert.match(
+    rendered["/"],
+    /<a[^>]*href="\/services"[^>]*>See 3D printing and engraving services/,
+    "home's combined 3D printing and engraving card links the whole services page",
+  );
   for (const path of [
-    "/",
     "/fundraisers",
     "/shop",
     "/catalogs",

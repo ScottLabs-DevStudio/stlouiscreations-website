@@ -20,10 +20,10 @@ export default function CtaSection() {
           }
         >
           <p>
-            Tell us about your corporate gifts, fundraiser products, or bulk
-            engraving job. Send artwork, quantities, and your deadline through
-            the quote form, and review a proof before production begins. You can
-            also call{" "}
+            Tell us about your 3D printing project, corporate gifts, fundraiser
+            products, or bulk engraving order. Send your part design or artwork,
+            quantities, and deadline through the quote form, and review a proof
+            before production begins. You can also call{" "}
             <a href={businessFacts.phone.href} className="font-semibold text-primary hover:text-primary-hover">
               {businessFacts.phone.display}
             </a>{" "}

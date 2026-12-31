@@ -9,12 +9,20 @@ export default function MaterialsShowcase() {
       <div className="max-w-7xl mx-auto px-6">
         <FadeUpSection className="max-w-3xl">
           <h2 className="font-display text-3xl md:text-[2.5rem] md:leading-tight font-extrabold tracking-tight">
-            Materials We Engrave
+            3D Printing and Engraving Materials
           </h2>
           <p className="mt-4 text-lg leading-relaxed text-muted">
-            The right material depends on the piece, the budget, and how it will
-            be used. We engrave on acrylic, wood, glass, metal, leather, stone,
-            slate and tile, fabric, and rubber.
+            The material depends on the piece, the budget, and how it will be
+            used. For 3D printing, we offer a range of filaments;{" "}
+            <Link
+              href="/filament-guide"
+              className="font-semibold text-primary underline underline-offset-4 hover:text-primary-hover"
+            >
+              the Filament Guide
+            </Link>{" "}
+            explains common options and their uses. For laser engraving, we work
+            with acrylic, wood, glass, metal, leather, stone, slate and tile,
+            fabric, and rubber.
           </p>
         </FadeUpSection>
 

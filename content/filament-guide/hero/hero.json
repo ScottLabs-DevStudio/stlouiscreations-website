@@ -1,8 +1,14 @@
 {
-  "desktop": "option-a-desktop.webp",
-  "mobile": "option-c-mobile.webp",
-  "desktopAlt": "Corporate gift order on a bright white studio background, with cobalt and white engraved tumblers, stacked slate coasters, leatherette notebooks, cobalt 3D-printed desk pieces, and open white gift boxes.",
-  "mobileAlt": "Close-up of a laser head engraving a cube logo onto a cobalt tumbler, beside a leatherette portfolio, engraved slate coasters, cobalt 3D-printed desk pieces, and a white gift box.",
-  "desktopObjectPosition": "72% center",
-  "mobileObjectPosition": "center"
+  "desktop": "option-d-desktop.webp",
+  "mobile": "option-d-mobile.webp",
+  "desktopAlt": "Production batch of cobalt 3D-printed brackets and gears on a bright studio surface, with a green bearing block, a gray enclosure, a green lattice tray, and engraved cobalt tumblers, slate coasters, and a notebook behind.",
+  "mobileAlt": "Metal 3D printer nozzle laying cobalt filament on a cobalt printed SC cube, with an engraved cobalt tumbler and a slate coaster behind.",
+  "desktopObjectPosition": "74% center",
+  "mobileObjectPosition": "center",
+  "partsCard": {
+    "left": 1150,
+    "top": 690,
+    "width": 1200,
+    "height": 750
+  }
 }

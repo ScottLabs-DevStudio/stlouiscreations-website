@@ -43,8 +43,8 @@ const image = await hero.locator("picture img:visible").evaluate((img) => {
   };
 });
 check(image.currentSrc.includes("/hero-mobile-"), `mobile crop is selected (${image.currentSrc.split("/").pop()})`);
-check(image.art === "option-c-mobile.webp", `visible hero image is the Option C mobile crop (${image.art})`);
-check(/laser/i.test(image.alt), `mobile alt describes Option C (${image.alt.slice(0, 48)}...)`);
+check(image.art === "option-d-mobile.webp", `visible hero image is the Option D mobile crop (${image.art})`);
+check(/3D printer nozzle/i.test(image.alt), `mobile alt describes Option D (${image.alt.slice(0, 48)}...)`);
 check(
   heroRequests.length > 0 && heroRequests.every((file) => file.startsWith("hero-mobile-")),
   `only mobile hero files load (${heroRequests.join(", ")})`,

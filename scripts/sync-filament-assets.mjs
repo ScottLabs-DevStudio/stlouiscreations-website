@@ -13,8 +13,8 @@ import sharp from "sharp";
 
 const MASTER_LONG_EDGE = 2400;
 const PHOTO = /\.(jpe?g|png|webp)$/i;
-// Hero options B and C and the raw renders are not used; skip the bulky PNG twins of the WebP renders.
-const SKIP_HERO = /^option-[bc]-|\.png$|^raw$|board/i;
+// Only Option D ships; skip the other options, the raw renders, and the bulky PNG twins of the WebP renders.
+const SKIP_HERO = /^option-(?!d-)|\.png$|^raw$|board/i;
 
 const source = process.env.FILAMENT_ASSETS_DIR;
 if (!source || !existsSync(source)) {

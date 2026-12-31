@@ -3,9 +3,9 @@ import heroArt from "@/lib/hero/hero-art.json";
 type Variant = { src: string; width: number };
 
 /**
- * Below this width the 4:5 mobile crop (Option C) closes the copy column;
- * at and above it the 16:9 desktop render fills the hero behind the copy,
- * (Option A), whose column stays inside the render's clean left 40%.
+ * Below this width the 4:5 Option D mobile render closes the copy column;
+ * at and above it the 16:9 Option D desktop render fills the hero behind the
+ * copy, whose column stays inside the render's clean left 40%.
  */
 export const HERO_MOBILE_MEDIA = "(max-width: 1279px)";
 export const HERO_DESKTOP_MEDIA = "(min-width: 1280px)";

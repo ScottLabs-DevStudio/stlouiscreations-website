@@ -6,6 +6,8 @@
 // goes to public/images/hero/ and lib/hero/hero-art.json, which HeroArt reads,
 // so swapping art needs no code change. Renditions keep the delivered framing:
 // they are only resized (never upscaled) and re-encoded as AVIF and WebP.
+// `partsCard` is a 16:10 region of the desktop render, written at its source
+// size for the homepage 3D printed parts card.
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import sharp from "sharp";
@@ -46,6 +48,14 @@ async function writeVariants(name, file, widths, expectedRatio) {
 await rm(outDir, { recursive: true, force: true });
 await mkdir(outDir, { recursive: true });
 
+const card = spec.partsCard;
+if (!card || Math.abs(card.width / card.height - 16 / 10) > 0.01) throw new Error("hero.json partsCard must be a 16:10 region");
+const partsCardSrc = "/images/hero/parts-card.webp";
+await sharp(join(sourceDir, spec.desktop))
+  .extract({ left: card.left, top: card.top, width: card.width, height: card.height })
+  .webp({ quality: 80 })
+  .toFile(join(outDir, "parts-card.webp"));
+
 const manifest = {
   desktop: {
     ...(await writeVariants("hero-desktop", spec.desktop, DESKTOP_WIDTHS, 16 / 9)),
@@ -59,6 +69,7 @@ const manifest = {
     alt: spec.mobileAlt.trim(),
     source: spec.mobile,
   },
+  partsCard: { src: partsCardSrc, width: card.width, height: card.height, source: spec.desktop },
 };
 
 await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);

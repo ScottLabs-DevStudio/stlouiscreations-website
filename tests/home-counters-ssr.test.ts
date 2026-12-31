@@ -11,7 +11,7 @@ test("homepage stats strip renders the approved values in server HTML", () => {
   const labels = Array.from(html.matchAll(/<dt[^>]*>([^<]*)<\/dt>/g), (match) => match[1]);
 
   assert.deepEqual(labels, [
-    "8 Material Families",
+    "3D Printing and Engraving",
     "Corporate and Fundraiser Orders",
     "Proof Before Production",
     "St. Louis, MO",

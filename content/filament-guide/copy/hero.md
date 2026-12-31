@@ -1,6 +1,6 @@
-# Corporate gifts, fundraiser products, and bulk runs
+# 3D printing and laser engraving for business
 
-Subhead: St. Louis Creations makes corporate gifts, fundraiser products, and bulk orders in the St. Louis Metro. You approve a proof before production.
+Subhead: 3D printed parts, laser engraved corporate gifts, and fundraiser products from St. Louis Creations in the St. Louis Metro. Approve a proof before production.
 
 Proof chips:
 - Veteran-owned

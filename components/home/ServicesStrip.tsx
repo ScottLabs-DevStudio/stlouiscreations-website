@@ -69,13 +69,14 @@ export default function ServicesStrip() {
             What does St. Louis Creations do?
           </h2>
           <p className="mt-4 text-muted leading-relaxed">
-            St. Louis Creations is a St. Louis studio that produces laser
-            engraved corporate gifts, fundraiser products, and bulk production
-            jobs. You send the artwork, product or material, quantity, deadline,
-            and personalization details. We prepare a proof, you approve it, and
-            the order is produced on materials such as wood, leather, glass,
-            metal, slate, and acrylic. The finished items are ready to present,
-            sell, or distribute.
+            St. Louis Creations is a St. Louis studio offering 3D printing and
+            laser engraving for corporate gifts, fundraiser products, and bulk
+            production jobs. Printing covers custom parts, prototypes, and
+            volume print runs. Send your artwork or part design, the material
+            you have in mind, quantity, and deadline. We prepare a proof for
+            your approval before making the order, using a range of filaments
+            or engraving materials such as wood, leather, glass, metal, slate,
+            and acrylic.
           </p>
         </FadeUpSection>
       </div>

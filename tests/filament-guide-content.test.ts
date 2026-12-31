@@ -45,7 +45,7 @@ test("delivered copy files carry no banned claims, pricing, or minimums", () => 
 
 test("fixture: hero.md parses to the approved H1, subhead, and three proof chips", () => {
   const hero = loadHeroCopy();
-  assert.equal(hero.h1, "Corporate gifts, fundraiser products, and bulk runs");
+  assert.equal(hero.h1, "3D printing and laser engraving for business");
   assert.ok(readCopy("hero.md").includes(hero.subhead), "subhead is byte-identical to hero.md");
   assert.deepEqual(hero.proofChips, ["Veteran-owned", "St. Louis Metro", "Proof approved before production"]);
 });
