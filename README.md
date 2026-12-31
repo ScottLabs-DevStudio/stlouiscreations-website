@@ -35,6 +35,16 @@ Vercel Production requires these server-only variables: `MS_TENANT_ID`, `MS_CLIE
 
 Provision and verify this path in the approved Microsoft 365 and Vercel admin runbook: confirm the Exchange Application RBAC assignment remains mailbox-scoped to `Media@digitalenergymedia.com`, set the four variables in Vercel Production only, then submit one controlled Production quote and confirm it reaches `contact@stlouiscreations.com` and is moved to `_StLouisCreations`. Do not remove the existing Production Formspree variable until that delivery check succeeds.
 
+## Filament Guide lead magnet
+
+`/filament-guide` posts to the same-origin `/api/filament-guide/lead` Route Handler, which validates the lead, rejects the honeypot, applies a per-IP limit of 5 submissions per hour, and inserts into Supabase `filament_guide_leads` with the service role key. On success the browser gets a 15-minute HMAC-signed link to `/api/filament-guide/download`, which serves `private/filament-guide/st-louis-creations-filament-guide.pdf` (not under `public/`).
+
+- Server-only variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FILAMENT_GUIDE_SIGNING_SECRET` (32+ characters). Without them the route answers 503 and logs only the missing variable names.
+- Lead notification: `LEAD_NOTIFY_ENABLED="true"` emails each lead to `LEAD_NOTIFY_TO` (default `contact@stlouiscreations.com`) through the same Microsoft Graph sender as quote delivery, so it also needs the four `MS_*` variables. The lead is never emailed.
+- Schema: `supabase/migrations/20261231000000_filament_guide_leads.sql` (RLS enabled, no anon or authenticated policies). Apply it to the Supabase project by hand; `npm run db:migrate` only targets the Neon `DATABASE_URL`.
+- The rate limit is stored in `filament_guide_rate_limit_events` as keyed hashes of client IPs. If that table is unreachable the route fails closed with 503.
+- Assets: see [content/filament-guide/README.md](content/filament-guide/README.md). `npm run hero:build` regenerates the hero renditions and `npm run guide:pdf` regenerates the PDF.
+
 ## Telnyx inbound voicemail pilot
 
 The 24x7 inbound TeXML app answers **+13143500006** only. Operator paste list (Telnyx Mission Control + Vercel env): [docs/telnyx-voicemail-pilot.md](docs/telnyx-voicemail-pilot.md). Do not buy numbers, do not raise auto-recharge, do not assign the app to any other DID.
