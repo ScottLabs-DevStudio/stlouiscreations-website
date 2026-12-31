@@ -134,6 +134,23 @@ test("JSON-LD logo and Open Graph image point at the new brand files", async () 
   assert.deepEqual(await size(publicFile(ogImage.url)), { width: ogImage.width, height: ogImage.height, format: "png" });
 });
 
+/** Mean absolute difference of two images as 16x20 greyscale thumbnails, 0-255. */
+async function thumbDistance(a: string, b: string) {
+  const thumb = (path: string) => sharp(path).resize(16, 20, { fit: "fill" }).greyscale().raw().toBuffer();
+  const [x, y] = await Promise.all([thumb(a), thumb(b)]);
+  return x.reduce((sum, value, i) => sum + Math.abs(value - y[i]), 0) / x.length;
+}
+
+test("every mobile rendition is the Option C render, not the desktop Option A", async () => {
+  const master = resolve(root, "content/filament-guide/hero", heroArtManifest.mobile.source);
+  const desktopMaster = resolve(root, "content/filament-guide/hero", heroArtManifest.desktop.source);
+  for (const variant of [...heroArtManifest.mobile.avif, ...heroArtManifest.mobile.webp]) {
+    assert.ok((await thumbDistance(publicFile(variant.src), master)) < 10, `${variant.src} matches ${heroArtManifest.mobile.source}`);
+    assert.ok((await thumbDistance(publicFile(variant.src), desktopMaster)) > 40, `control: ${variant.src} differs from Option A`);
+  }
+  assert.ok(heroArtManifest.mobile.avif.some((variant) => variant.src === "/images/hero/hero-mobile-540.avif"));
+});
+
 test("hero art renditions exist at their declared formats and aspect ratios", async () => {
   for (const crop of ["desktop", "mobile"] as const) {
     const { width, height, avif, webp } = heroArtManifest[crop];
@@ -150,33 +167,40 @@ test("hero art renditions exist at their declared formats and aspect ratios", as
   assert.deepEqual([heroArtManifest.mobile.width, heroArtManifest.mobile.height], [1080, 1350]);
 });
 
-test("hero art is an art-directed, sized, high-priority picture with preloads", () => {
-  const picture = heroHtml.match(/<picture[\s\S]*?<\/picture>/)?.[0] ?? "";
-  const sources = picture.match(/<source[^>]*>/g) ?? [];
-  assert.equal(sources.length, 4);
-  const mobileSources = sources.filter((tag) => tag.includes('media="(max-width: 1279px)"'));
-  assert.equal(mobileSources.length, 2, "mobile crop sources are media-gated");
-  for (const tag of mobileSources) {
-    assert.match(tag, /width="1080"/);
-    assert.match(tag, /height="1350"/);
-  }
-  assert.match(sources[0], /type="image\/avif"/, "AVIF is offered before WebP");
-
-  const img = picture.match(/<img[^>]*>/)?.[0] ?? "";
-  assert.match(img, /width="1080"/, "the <img> reports the mobile crop size");
-  assert.match(img, /height="1350"/);
-  assert.match(img, /src="\/images\/hero\/hero-mobile-1080\.webp"/);
-  const desktopSources = sources.filter((tag) => tag.includes('media="(min-width: 1280px)"'));
-  assert.equal(desktopSources.length, 2, "desktop sources are media-gated");
-  for (const tag of desktopSources) {
-    assert.match(tag, /width="2560"/);
-    assert.match(tag, /height="1440"/);
-  }
-  assert.match(img, /fetchPriority="high"|fetchpriority="high"/);
-  assert.doesNotMatch(img, /loading="lazy"/);
-  assert.ok(img.includes(`alt="${heroArtManifest.alt}"`), "alt text from HERO-SPEC.md");
-  assert.ok(img.includes("--hero-desktop-position:72% center"), "desktop keeps the products in frame");
-  assert.ok(img.includes("--hero-mobile-position:center"));
+test("hero art is an art-directed, sized, high-priority picture per crop with preloads", () => {
+  const pictures = heroHtml.match(/<picture[\s\S]*?<\/picture>/g) ?? [];
+  assert.equal(pictures.length, 2, "one <picture> per crop, so each keeps its own alt");
+  const crops = [
+    { crop: heroArtManifest.mobile, media: "(max-width: 1279px)", other: "(min-width: 1280px)", size: [1080, 1350], hidden: /\bxl:hidden\b/ },
+    { crop: heroArtManifest.desktop, media: "(min-width: 1280px)", other: "(max-width: 1279px)", size: [2560, 1440], hidden: /\bhidden xl:block\b/ },
+  ];
+  pictures.forEach((picture, i) => {
+    const { crop, media, other, size, hidden } = crops[i];
+    const sources = picture.match(/<source[^>]*>/g) ?? [];
+    assert.equal(sources.length, 3);
+    assert.ok(sources[0].includes(`media="${other}"`) && /srcSet="data:image\/gif/.test(sources[0]), "the other breakpoint loads nothing");
+    const real = sources.filter((tag) => tag.includes(`media="${media}"`));
+    assert.equal(real.length, 2, `${media} sources are media-gated`);
+    assert.match(real[0], /type="image\/avif"/, "AVIF is offered before WebP");
+    for (const tag of real) {
+      assert.match(tag, new RegExp(`width="${size[0]}"`));
+      assert.match(tag, new RegExp(`height="${size[1]}"`));
+    }
+    const img = picture.match(/<img[^>]*>/)?.[0] ?? "";
+    assert.match(img, new RegExp(`width="${size[0]}"[^>]*height="${size[1]}"`), "the <img> reports its crop's size");
+    assert.ok(img.includes(`alt="${crop.alt}"`), "alt text for this crop");
+    assert.ok(img.includes(`data-hero-art="${crop.source}"`));
+    assert.ok(img.includes(`object-position:${crop.objectPosition}`));
+    assert.match(img, /fetchPriority="high"|fetchpriority="high"/);
+    assert.doesNotMatch(img, /loading="lazy"/);
+    assert.match(img, hidden);
+  });
+  assert.equal(heroArtManifest.mobile.source, "option-c-mobile.webp", "mobile uses Option C");
+  assert.equal(heroArtManifest.desktop.source, "option-a-desktop.webp", "desktop stays on Option A");
+  assert.equal(heroArtManifest.desktop.objectPosition, "72% center", "desktop keeps the products in frame");
+  assert.match(heroArtManifest.mobile.alt, /laser/i);
+  assert.doesNotMatch(heroArtManifest.desktop.alt, /laser/i);
+  assert.notEqual(heroArtManifest.mobile.alt, heroArtManifest.desktop.alt);
 
   const preloads = heroHtml.match(/<link[^>]*rel="preload"[^>]*>/g) ?? [];
   assert.equal(preloads.length, 2);

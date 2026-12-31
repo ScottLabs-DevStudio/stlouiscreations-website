@@ -1,5 +1,4 @@
 {
-  "alt": "Corporate gift order on a bright white studio background, with cobalt and white engraved tumblers, stacked slate coasters, leatherette notebooks, cobalt 3D-printed desk pieces, and open white gift boxes.",
   "desktop": {
     "width": 2560,
     "height": 1440,
@@ -31,7 +30,9 @@
         "width": 2560
       }
     ],
-    "objectPosition": "72% center"
+    "objectPosition": "72% center",
+    "alt": "Corporate gift order on a bright white studio background, with cobalt and white engraved tumblers, stacked slate coasters, leatherette notebooks, cobalt 3D-printed desk pieces, and open white gift boxes.",
+    "source": "option-a-desktop.webp"
   },
   "mobile": {
     "width": 1080,
@@ -64,6 +65,8 @@
         "width": 1080
       }
     ],
-    "objectPosition": "center"
+    "objectPosition": "center",
+    "alt": "Close-up of a laser head engraving a cube logo onto a cobalt tumbler, beside a leatherette portfolio, engraved slate coasters, cobalt 3D-printed desk pieces, and a white gift box.",
+    "source": "option-c-mobile.webp"
   }
 }

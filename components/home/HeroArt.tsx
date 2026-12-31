@@ -1,12 +1,11 @@
-import type { CSSProperties } from "react";
 import heroArt from "@/lib/hero/hero-art.json";
 
 type Variant = { src: string; width: number };
 
 /**
- * Below this width the 4:5 mobile crop sits in the copy column under the H1;
+ * Below this width the 4:5 mobile crop (Option C) closes the copy column;
  * at and above it the 16:9 desktop render fills the hero behind the copy,
- * whose column stays inside the render's clean left 40%.
+ * (Option A), whose column stays inside the render's clean left 40%.
  */
 export const HERO_MOBILE_MEDIA = "(max-width: 1279px)";
 export const HERO_DESKTOP_MEDIA = "(min-width: 1280px)";
@@ -50,64 +49,82 @@ export function HeroArtPreload() {
 }
 
 /**
+ * Must render inside a `relative` hero /** Stands in for the other breakpoint's crop so a hidden <img> fetches nothing. */
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+type Crop = (typeof heroArt)["desktop"] | (typeof heroArt)["mobile"];
+
+/**
+ * One crop per <picture>, so each keeps its own alt text: the crop shown at
+ * `media` loads its renditions, and at the other breakpoint its <img> gets
+ * BLANK and is hidden by `className`.
+ */
+function HeroPicture({ crop, media, otherMedia, sizes, fallbackWidth, className }: {
+  crop: Crop;
+  media: string;
+  otherMedia: string;
+  sizes: string;
+  fallbackWidth: number;
+  className: string;
+}) {
+  const fallback = crop.webp.find((variant) => variant.width >= fallbackWidth) ?? crop.webp.at(-1)!;
+  return (
+    <picture>
+      <source media={otherMedia} srcSet={BLANK} />
+      <source
+        type="image/avif"
+        media={media}
+        srcSet={srcSet(crop.avif)}
+        sizes={sizes}
+        width={crop.width}
+        height={crop.height}
+      />
+      <source
+        type="image/webp"
+        media={media}
+        srcSet={srcSet(crop.webp)}
+        sizes={sizes}
+        width={crop.width}
+        height={crop.height}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element -- art-directed <picture> with pre-encoded AVIF/WebP; next/image cannot emit typed sources */}
+      <img
+        src={fallback.src}
+        width={crop.width}
+        height={crop.height}
+        alt={crop.alt}
+        data-hero-art={crop.source}
+        fetchPriority="high"
+        style={{ objectPosition: crop.objectPosition }}
+        className={`h-full w-full object-cover ${className}`}
+      />
+    </picture>
+  );
+}
+
+/**
  * Must render inside a `relative` hero section with no positioned ancestor in
  * between: at xl it becomes `absolute inset-0` against that section.
  */
 export default function HeroArt() {
-  const { desktop, mobile, alt } = heroArt;
-  // The <img> carries the mobile crop's size; each <source> declares its own.
-  const fallback = mobile.webp.at(-1)!;
-  const positions = {
-    "--hero-mobile-position": mobile.objectPosition,
-    "--hero-desktop-position": desktop.objectPosition,
-  } as CSSProperties;
-
   return (
     <div className="relative order-3 mx-auto mt-8 aspect-[4/5] w-full max-w-[560px] overflow-hidden rounded-[18px] bg-surface shadow-[0_24px_48px_-24px_rgba(15,23,42,0.35)] xl:absolute xl:inset-0 xl:-z-10 xl:mt-0 xl:aspect-auto xl:max-w-none xl:rounded-none xl:shadow-none">
-      <picture>
-        <source
-          type="image/avif"
-          media={HERO_MOBILE_MEDIA}
-          srcSet={srcSet(mobile.avif)}
-          sizes={HERO_MOBILE_SIZES}
-          width={mobile.width}
-          height={mobile.height}
-        />
-        <source
-          type="image/webp"
-          media={HERO_MOBILE_MEDIA}
-          srcSet={srcSet(mobile.webp)}
-          sizes={HERO_MOBILE_SIZES}
-          width={mobile.width}
-          height={mobile.height}
-        />
-        <source
-          type="image/avif"
-          media={HERO_DESKTOP_MEDIA}
-          srcSet={srcSet(desktop.avif)}
-          sizes={HERO_DESKTOP_SIZES}
-          width={desktop.width}
-          height={desktop.height}
-        />
-        <source
-          type="image/webp"
-          media={HERO_DESKTOP_MEDIA}
-          srcSet={srcSet(desktop.webp)}
-          sizes={HERO_DESKTOP_SIZES}
-          width={desktop.width}
-          height={desktop.height}
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element -- art-directed <picture> with pre-encoded AVIF/WebP; next/image cannot emit typed sources */}
-        <img
-          src={fallback.src}
-          width={mobile.width}
-          height={mobile.height}
-          alt={alt}
-          fetchPriority="high"
-          style={positions}
-          className="block h-full w-full object-cover [object-position:var(--hero-mobile-position)] xl:[object-position:var(--hero-desktop-position)]"
-        />
-      </picture>
+      <HeroPicture
+        crop={heroArt.mobile}
+        media={HERO_MOBILE_MEDIA}
+        otherMedia={HERO_DESKTOP_MEDIA}
+        sizes={HERO_MOBILE_SIZES}
+        fallbackWidth={1080}
+        className="block xl:hidden"
+      />
+      <HeroPicture
+        crop={heroArt.desktop}
+        media={HERO_DESKTOP_MEDIA}
+        otherMedia={HERO_MOBILE_MEDIA}
+        sizes={HERO_DESKTOP_SIZES}
+        fallbackWidth={1920}
+        className="hidden xl:block"
+      />
     </div>
   );
 }
