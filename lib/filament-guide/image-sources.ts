@@ -23,6 +23,9 @@ export const CREDIT_CHANGE_NOTES: Record<string, string> = {
   "hero-1.jpg": "Changes: converted from a two-frame MPO file to a single-frame JPEG at the same 6000 x 4000 size.",
 };
 
+export const AI_RENDER_NOTE =
+  "The homepage hero images and the 3D printed parts card image are AI-generated concept renders, not photos of real St. Louis Creations orders or equipment.";
+
 export const CREDITS_NOTE =
   "Photos are shown uncropped and unedited, resized and re-encoded for web and print only. The photographers do not endorse St. Louis Creations.";
 

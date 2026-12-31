@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import FilamentGuidePage from "@/app/filament-guide/page";
 import { pdfCredits } from "@/lib/filament-guide/credits";
 import { loadFilamentGuide } from "@/lib/filament-guide/guide-content";
-import { creditLines, CREDITS_NOTE, loadImageSources } from "@/lib/filament-guide/image-sources";
+import { AI_RENDER_NOTE, creditLines, CREDITS_NOTE, loadImageSources } from "@/lib/filament-guide/image-sources";
 import { PDF_COVER_PHOTO, PDF_IMAGE_FILES } from "@/lib/filament-guide/material-visuals";
 import { FilamentGuideDocument, type GuideImage } from "@/scripts/filament-guide-pdf/template";
 
@@ -91,4 +91,15 @@ test("/filament-guide credits every photo it shows and links to the credits", ()
     assert.ok(html.includes(`href="${source.sourcePage}"`), `${file} links its source`);
   }
   assert.ok(!/PLACEHOLDER/.test(html), "no placeholders remain");
+});
+
+test("the image credits section discloses the AI-generated homepage renders", () => {
+  const html = renderToStaticMarkup(<FilamentGuidePage />);
+  const credits = html.match(/<section id="image-credits"[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.ok(credits.includes(CREDITS_NOTE), "control: the credits section was found");
+  assert.ok(credits.includes(`data-ai-render-note="">${AI_RENDER_NOTE}</p>`), "the AI-render note is in the credits section");
+  assert.match(AI_RENDER_NOTE, /homepage hero images and the 3D printed parts card image are AI-generated concept renders/);
+  assert.doesNotMatch(AI_RENDER_NOTE, /[\u2013\u2014]| - /, "no dashes");
+  const outside = html.replace(credits, "");
+  assert.ok(!outside.includes(AI_RENDER_NOTE), "the note appears only in the credits section");
 });

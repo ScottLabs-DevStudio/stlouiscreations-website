@@ -289,11 +289,14 @@ test("llms.txt matches the approved positioning and page descriptions", () => {
   }
 });
 
-test("site JSON-LD describes the corporate gift and fundraiser positioning", () => {
+test("site JSON-LD describes 3D printing and laser engraving with the home description", () => {
   const graph = getSiteJsonLd()["@graph"] as Array<Record<string, unknown>>;
-  const business = graph.find((node) => (node["@type"] as string[]).includes?.("LocalBusiness"));
+  const business = graph.find((node) => (node["@type"] as string[]).includes?.("Organization"));
   assert.ok(business);
-  assert.equal(business.description, siteConfig.description);
+  assert.equal(business.description, homeMeta.description);
+  assert.match(String(business.description), /3D printing/);
+  assert.match(String(business.description), /laser engraved/);
+  assert.notEqual(business.description, siteConfig.description, "control: no longer the engraving-only site description");
   assert.ok(JSON.stringify(business.areaServed).includes("St. Louis Metro"));
 });
 

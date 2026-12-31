@@ -4,7 +4,7 @@ import { GuidePhoto, MaterialTileView } from "@/components/filament-guide/Materi
 import { loadLandingCopy } from "@/lib/filament-guide/copy";
 import { landingCredits } from "@/lib/filament-guide/credits";
 import { loadFilamentGuide } from "@/lib/filament-guide/guide-content";
-import { CREDITS_NOTE, loadImageSources } from "@/lib/filament-guide/image-sources";
+import { AI_RENDER_NOTE, CREDITS_NOTE, loadImageSources } from "@/lib/filament-guide/image-sources";
 import { LANDING_PHOTO, MATERIAL_TILES } from "@/lib/filament-guide/material-visuals";
 import { createPageMetadata } from "@/lib/seo";
 
@@ -131,6 +131,9 @@ export default function FilamentGuidePage() {
       <section id="image-credits" className="border-t border-border bg-surface py-12" aria-label="Image credits">
         <div className="mx-auto max-w-7xl px-5 text-[13px] leading-relaxed text-muted sm:px-6">
           <p>{CREDITS_NOTE}</p>
+          <p className="mt-3" data-ai-render-note="">
+            {AI_RENDER_NOTE}
+          </p>
           <ul className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
             {credits.map((credit) => (
               <li key={credit.file} data-credit-file={credit.file}>
