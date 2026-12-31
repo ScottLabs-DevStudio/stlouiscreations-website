@@ -1,7 +1,7 @@
 // Builds the homepage hero art from content/filament-guide/hero/.
 //
 // hero.json names the desktop (16:9) and mobile (4:5) renders and holds the alt
-// text, AI-render disclosure, and object-position for each crop, as set in
+// text and object-position for each crop, as set in
 // HERO-SPEC.md. Run `npm run hero:build` after replacing either render. Output
 // goes to public/images/hero/ and lib/hero/hero-art.json, which HeroArt reads,
 // so swapping art needs no code change. Renditions keep the delivered framing:
@@ -19,7 +19,7 @@ const DESKTOP_WIDTHS = [1280, 1920, 2560];
 const MOBILE_WIDTHS = [540, 810, 1080];
 
 const spec = JSON.parse(await readFile(join(sourceDir, "hero.json"), "utf8"));
-for (const key of ["desktop", "mobile", "alt", "disclosure", "desktopObjectPosition", "mobileObjectPosition"]) {
+for (const key of ["desktop", "mobile", "alt", "desktopObjectPosition", "mobileObjectPosition"]) {
   if (typeof spec[key] !== "string" || !spec[key].trim()) throw new Error(`hero.json is missing "${key}"`);
 }
 
@@ -48,7 +48,6 @@ await mkdir(outDir, { recursive: true });
 
 const manifest = {
   alt: spec.alt.trim(),
-  disclosure: spec.disclosure.trim(),
   desktop: {
     ...(await writeVariants("hero-desktop", spec.desktop, DESKTOP_WIDTHS, 16 / 9)),
     objectPosition: spec.desktopObjectPosition,

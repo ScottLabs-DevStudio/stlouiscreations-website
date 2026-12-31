@@ -3,7 +3,7 @@
 | Folder | Contents | Used by |
 | --- | --- | --- |
 | `copy/` | `hero.md`, `landing.md`, `filament-guide.md` (approved copy, kept byte-identical) | Home hero, `/filament-guide`, the PDF |
-| `hero/` | `option-a-desktop.webp` (2560x1440), `option-a-mobile.webp` (1080x1350), `HERO-SPEC.md`, and `hero.json` (file names, alt text, AI-render disclosure, and object positions taken from the spec) | `npm run hero:build` |
+| `hero/` | `option-a-desktop.webp` (2560x1440), `option-a-mobile.webp` (1080x1350), `HERO-SPEC.md`, and `hero.json` (file names, alt text, and object positions taken from the spec) | `npm run hero:build` |
 | `images/` | Licensed photos (`pla`, `silk-pla`, `petg`, `abs`, `hero-1`, `hero-2`) and `SOURCES.md` with one table row per file | `npm run guide:photos`, `npm run guide:pdf`, `/filament-guide` |
 
 Steps:

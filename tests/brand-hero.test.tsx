@@ -177,8 +177,6 @@ test("hero art is an art-directed, sized, high-priority picture with preloads", 
   assert.ok(img.includes(`alt="${heroArtManifest.alt}"`), "alt text from HERO-SPEC.md");
   assert.ok(img.includes("--hero-desktop-position:72% center"), "desktop keeps the products in frame");
   assert.ok(img.includes("--hero-mobile-position:center"));
-  assert.ok(heroHtml.includes(heroArtManifest.disclosure), "AI concept render disclosure is visible");
-  assert.match(heroArtManifest.disclosure, /AI-generated concept render/);
 
   const preloads = heroHtml.match(/<link[^>]*rel="preload"[^>]*>/g) ?? [];
   assert.equal(preloads.length, 2);
@@ -225,7 +223,15 @@ test("below xl the hero reads H1, subhead, chips, CTAs, then the render", () => 
   ];
   assert.deepEqual(order, order.toSorted((a, b) => a - b), "DOM order matches the mobile reading order");
   assert.match(heroHtml, /<ul class="order-1 [^"]*xl:order-2/, "chips follow the CTAs at xl");
-  assert.match(heroHtml, /<div class="order-2 [^"]*xl:order-1/, "CTAs lead at xl");
+  assert.match(heroHtml, /<div class="order-2 [^"]*xl:order-1/, "CTAs lead at xl");  assert.match(heroHtml, /<\/picture><\/div><\/div><\/div><\/section>$/, "the render closes the hero, with no caption after it");
+});
+
+test("the hero carries no AI-render caption", () => {
+  assert.ok(heroHtml.includes("<picture"), "control: the hero render is present");
+  assert.doesNotMatch(homeHtml, /AI-generated|concept render|not a photo of a real/i);
+  assert.equal("disclosure" in heroArtManifest, false, "the manifest has no caption copy");
+  const spec = JSON.parse(readFileSync(resolve(root, "content/filament-guide/hero/hero.json"), "utf8"));
+  assert.equal("disclosure" in spec, false, "hero.json has no caption copy");
 });
 
 test("home links the free filament guide from the materials section, and llms.txt lists it", () => {
