@@ -26,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { ...page("/shop", "shop"), changeFrequency: "weekly" as const, priority: 0.9 },
     { ...page("/about", "about"), changeFrequency: "monthly" as const, priority: 0.7 },
     { ...page("/contact", "contact"), changeFrequency: "monthly" as const, priority: 0.8 },
+    { ...page("/filament-guide", "filamentGuide"), changeFrequency: "monthly" as const, priority: 0.6 },
     { url: absoluteUrl("/blog"), lastModified: contentDate(newestPostDate), changeFrequency: "weekly" as const, priority: 0.7 },
     { ...page("/topics", "topics"), changeFrequency: "monthly" as const, priority: 0.8 },
     { ...page("/terms", "terms"), changeFrequency: "yearly" as const, priority: 0.4 },

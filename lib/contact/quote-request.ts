@@ -40,7 +40,7 @@ export const quoteRequestSchema = z.strictObject({
 export type BrowserQuoteRequest = z.infer<typeof quoteRequestBrowserFormSchema>;
 export type QuoteRequest = z.infer<typeof quoteRequestSchema>;
 
-function escapeHtml(value: string) {
+export function escapeHtml(value: string) {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
