@@ -3,12 +3,15 @@ import heroArt from "@/lib/hero/hero-art.json";
 
 type Variant = { src: string; width: number };
 
-/** Below this width the 4:5 mobile crop is served; at and above it, the desktop crop. */
-export const HERO_MOBILE_MEDIA = "(max-width: 767px)";
-export const HERO_DESKTOP_MEDIA = "(min-width: 768px)";
-export const HERO_DESKTOP_SIZES =
-  "(min-width: 1280px) 580px, (min-width: 1024px) 45vw, 600px";
-export const HERO_MOBILE_SIZES = "calc(100vw - 40px)";
+/**
+ * Below this width the 4:5 mobile crop sits in the copy column under the H1;
+ * at and above it the 16:9 desktop render fills the hero behind the copy,
+ * whose column stays inside the render's clean left 40%.
+ */
+export const HERO_MOBILE_MEDIA = "(max-width: 1279px)";
+export const HERO_DESKTOP_MEDIA = "(min-width: 1280px)";
+export const HERO_MOBILE_SIZES = "min(560px, calc(100vw - 40px))";
+export const HERO_DESKTOP_SIZES = "100vw";
 
 const srcSet = (variants: Variant[]) =>
   variants.map((variant) => `${variant.src} ${variant.width}w`).join(", ");
@@ -46,61 +49,67 @@ export function HeroArtPreload() {
   );
 }
 
+/**
+ * Must render inside a `relative` hero section with no positioned ancestor in
+ * between: at xl it becomes `absolute inset-0` against that section.
+ */
 export default function HeroArt() {
-  const { desktop, mobile, alt, placeholder } = heroArt;
-  const fallback = desktop.webp.find((variant) => variant.width >= 1280) ?? desktop.webp.at(-1)!;
-  const ratios = {
-    "--hero-mobile-ratio": `${mobile.width} / ${mobile.height}`,
-    "--hero-desktop-ratio": `${desktop.width} / ${desktop.height}`,
+  const { desktop, mobile, alt, disclosure } = heroArt;
+  const fallback = desktop.webp.find((variant) => variant.width >= 1920) ?? desktop.webp.at(-1)!;
+  const positions = {
+    "--hero-mobile-position": mobile.objectPosition,
+    "--hero-desktop-position": desktop.objectPosition,
   } as CSSProperties;
 
   return (
-    <div
-      style={ratios}
-      data-hero-placeholder={placeholder ? "true" : undefined}
-      className="relative aspect-[var(--hero-mobile-ratio)] w-full overflow-hidden rounded-[18px] border-[5px] border-white bg-tint shadow-[0_30px_60px_-20px_rgba(15,23,42,0.28),0_6px_16px_rgba(15,23,42,0.08)] sm:rounded-[22px] sm:border-[6px] md:aspect-[var(--hero-desktop-ratio)]"
-    >
-      <picture>
-        <source
-          type="image/avif"
-          media={HERO_MOBILE_MEDIA}
-          srcSet={srcSet(mobile.avif)}
-          sizes={HERO_MOBILE_SIZES}
-          width={mobile.width}
-          height={mobile.height}
-        />
-        <source
-          type="image/webp"
-          media={HERO_MOBILE_MEDIA}
-          srcSet={srcSet(mobile.webp)}
-          sizes={HERO_MOBILE_SIZES}
-          width={mobile.width}
-          height={mobile.height}
-        />
-        <source
-          type="image/avif"
-          srcSet={srcSet(desktop.avif)}
-          sizes={HERO_DESKTOP_SIZES}
-          width={desktop.width}
-          height={desktop.height}
-        />
-        <source
-          type="image/webp"
-          srcSet={srcSet(desktop.webp)}
-          sizes={HERO_DESKTOP_SIZES}
-          width={desktop.width}
-          height={desktop.height}
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element -- art-directed <picture> with pre-encoded AVIF/WebP; next/image cannot emit typed sources */}
-        <img
-          src={fallback.src}
-          width={desktop.width}
-          height={desktop.height}
-          alt={alt}
-          fetchPriority="high"
-          className="block h-full w-full object-cover"
-        />
-      </picture>
-    </div>
+    <>
+      <div className="relative mx-auto mt-7 aspect-[4/5] w-full max-w-[560px] overflow-hidden rounded-[18px] bg-surface shadow-[0_24px_48px_-24px_rgba(15,23,42,0.35)] xl:absolute xl:inset-0 xl:-z-10 xl:mt-0 xl:aspect-auto xl:max-w-none xl:rounded-none xl:shadow-none">
+        <picture>
+          <source
+            type="image/avif"
+            media={HERO_MOBILE_MEDIA}
+            srcSet={srcSet(mobile.avif)}
+            sizes={HERO_MOBILE_SIZES}
+            width={mobile.width}
+            height={mobile.height}
+          />
+          <source
+            type="image/webp"
+            media={HERO_MOBILE_MEDIA}
+            srcSet={srcSet(mobile.webp)}
+            sizes={HERO_MOBILE_SIZES}
+            width={mobile.width}
+            height={mobile.height}
+          />
+          <source
+            type="image/avif"
+            srcSet={srcSet(desktop.avif)}
+            sizes={HERO_DESKTOP_SIZES}
+            width={desktop.width}
+            height={desktop.height}
+          />
+          <source
+            type="image/webp"
+            srcSet={srcSet(desktop.webp)}
+            sizes={HERO_DESKTOP_SIZES}
+            width={desktop.width}
+            height={desktop.height}
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element -- art-directed <picture> with pre-encoded AVIF/WebP; next/image cannot emit typed sources */}
+          <img
+            src={fallback.src}
+            width={desktop.width}
+            height={desktop.height}
+            alt={alt}
+            fetchPriority="high"
+            style={positions}
+            className="block h-full w-full object-cover [object-position:var(--hero-mobile-position)] xl:[object-position:var(--hero-desktop-position)]"
+          />
+        </picture>
+      </div>
+      <p className="mx-auto mt-2 max-w-[560px] text-center text-xs text-muted xl:absolute xl:bottom-auto xl:right-6 xl:top-[6.5rem] xl:mt-0 xl:max-w-none xl:rounded-full xl:bg-white/85 xl:px-3 xl:py-1 xl:text-right">
+        {disclosure}
+      </p>
+    </>
   );
 }

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { marked, type Token, type Tokens } from "marked";
 import { z } from "zod";
@@ -129,76 +129,6 @@ export function parseFilamentGuide(markdown: string): FilamentGuide {
   }
 
   return guideSchema.parse({ title, intro, sections, comparison, closing, quoteLabel });
-}
-
-export const guideImageDir = resolve(filamentContentDir, "images");
-export const guideSourcesPath = resolve(guideImageDir, "SOURCES.md");
-const IMAGE_FILE = /\.(png|jpe?g|webp|avif)$/i;
-
-/** Image files in `content/filament-guide/images/`, sorted by name. */
-export function listGuideImages(dir = guideImageDir) {
-  return existsSync(dir) ? readdirSync(dir).filter((file) => IMAGE_FILE.test(file)).sort() : [];
-}
-
-/**
- * The image for a section: a file whose base name equals the section slug
- * (`pla.jpg`), else one named for the section number (`01.jpg`, `01-pla.jpg`).
- * Slug prefixes are not matched because `pla` would also claim `pla-plus-...`.
- */
-export function imageForSection(section: FilamentSection, files: string[]) {
-  const base = (file: string) => file.replace(IMAGE_FILE, "").toLowerCase();
-  const number = String(section.number).padStart(2, "0");
-  return (
-    files.find((file) => base(file) === section.slug) ??
-    files.find((file) => base(file).startsWith(`${number}-`) || base(file) === number)
-  );
-}
-
-/** Image files that SOURCES.md never mentions by file name. */
-export function uncreditedImages(files: string[], sourcesMarkdown: string | undefined) {
-  if (!sourcesMarkdown) return files;
-  return files.filter((file) => !sourcesMarkdown.includes(file));
-}
-
-export type CreditBlock =
-  | { kind: "heading"; text: string }
-  | { kind: "paragraph"; text: string }
-  | { kind: "item"; text: string };
-
-/**
- * Flattens SOURCES.md into printable blocks without dropping any source:
- * headings, paragraphs, every list item, and every table row as
- * `Column: value; ...` (URLs kept verbatim).
- */
-export function parseCredits(markdown: string): CreditBlock[] {
-  const blocks: CreditBlock[] = [];
-  const keepUrls = (raw: string) =>
-    raw.replace(/\[(.+?)\]\((.+?)\)/g, "$1 ($2)").replace(/\*\*(.+?)\*\*/g, "$1").replace(/\s+/g, " ").trim();
-  const walk = (tokens: Token[]) => {
-    for (const token of tokens) {
-      if (token.type === "heading") {
-        blocks.push({ kind: "heading", text: keepUrls((token as Tokens.Heading).text) });
-      } else if (token.type === "paragraph") {
-        blocks.push({ kind: "paragraph", text: keepUrls((token as Tokens.Paragraph).text) });
-      } else if (token.type === "list") {
-        for (const item of (token as Tokens.List).items) {
-          blocks.push({ kind: "item", text: keepUrls(item.text) });
-        }
-      } else if (token.type === "table") {
-        const table = token as Tokens.Table;
-        for (const row of table.rows) {
-          blocks.push({
-            kind: "item",
-            text: row
-              .map((cell, index) => `${keepUrls(table.header[index]?.text ?? "")}: ${keepUrls(cell.text)}`)
-              .join("; "),
-          });
-        }
-      }
-    }
-  };
-  walk(marked.lexer(markdown));
-  return blocks;
 }
 
 /** Reads and validates `content/filament-guide/copy/filament-guide.md`. */

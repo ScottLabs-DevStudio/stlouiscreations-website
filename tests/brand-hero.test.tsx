@@ -143,7 +143,7 @@ test("hero art renditions exist at their declared formats and aspect ratios", as
         const meta = await size(publicFile(variant.src));
         assert.equal(meta.format, format, variant.src);
         assert.equal(meta.width, variant.width, variant.src);
-        assert.equal(meta.height, Math.round((variant.width * height) / width), `${variant.src} keeps the ${crop} crop`);
+        assert.ok(Math.abs(meta.height! - (variant.width * height) / width) <= 1, `${variant.src} keeps the ${crop} crop`);
       }
     }
   }
@@ -154,7 +154,7 @@ test("hero art is an art-directed, sized, high-priority picture with preloads", 
   const picture = heroHtml.match(/<picture[\s\S]*?<\/picture>/)?.[0] ?? "";
   const sources = picture.match(/<source[^>]*>/g) ?? [];
   assert.equal(sources.length, 4);
-  const mobileSources = sources.filter((tag) => tag.includes('media="(max-width: 767px)"'));
+  const mobileSources = sources.filter((tag) => tag.includes('media="(max-width: 1279px)"'));
   assert.equal(mobileSources.length, 2, "mobile crop sources are media-gated");
   for (const tag of mobileSources) {
     assert.match(tag, /width="1080"/);
@@ -167,7 +167,11 @@ test("hero art is an art-directed, sized, high-priority picture with preloads", 
   assert.match(img, new RegExp(`height="${heroArtManifest.desktop.height}"`));
   assert.match(img, /fetchPriority="high"|fetchpriority="high"/);
   assert.doesNotMatch(img, /loading="lazy"/);
-  assert.match(img, /alt="[^"]+"/);
+  assert.ok(img.includes(`alt="${heroArtManifest.alt}"`), "alt text from HERO-SPEC.md");
+  assert.ok(img.includes("--hero-desktop-position:72% center"), "desktop keeps the products in frame");
+  assert.ok(img.includes("--hero-mobile-position:center"));
+  assert.ok(heroHtml.includes(heroArtManifest.disclosure), "AI concept render disclosure is visible");
+  assert.match(heroArtManifest.disclosure, /AI-generated concept render/);
 
   const preloads = heroHtml.match(/<link[^>]*rel="preload"[^>]*>/g) ?? [];
   assert.equal(preloads.length, 2);

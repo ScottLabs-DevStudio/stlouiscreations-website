@@ -1,6 +1,14 @@
 import React from "react";
-import { Document, Font, Image, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
-import type { CreditBlock, FilamentGuide } from "@/lib/filament-guide/guide-content";
+import { resolve } from "node:path";
+import { Circle, Document, Font, Image, Link, Page, Path, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
+import type { FilamentGuide } from "@/lib/filament-guide/guide-content";
+import {
+  cardProperties,
+  PROPERTY_ICONS,
+  SECTION_TILES,
+  type CardTile,
+  type MaterialTile,
+} from "@/lib/filament-guide/material-visuals";
 
 /** Option A tokens (tailwind.config.ts). */
 const color = {
@@ -17,32 +25,43 @@ const color = {
 };
 
 Font.registerHyphenationCallback((word) => [word]);
+// Helvetica has no Hebrew glyphs; one credited photo title is Hebrew.
+Font.register({ family: "NotoSansHebrew", src: resolve(process.cwd(), "scripts/filament-guide-pdf/fonts/NotoSansHebrew-Regular.ttf") });
+const CREDIT_FONT = ["Helvetica", "NotoSansHebrew"];
 
 const s = StyleSheet.create({
   page: { paddingTop: 54, paddingBottom: 60, paddingHorizontal: 54, fontFamily: "Helvetica", fontSize: 10.5, color: color.text, lineHeight: 1.45 },
   coverPage: { padding: 0, fontFamily: "Helvetica", color: color.text },
-  coverBand: { backgroundColor: color.tint, paddingTop: 72, paddingBottom: 56, paddingHorizontal: 60, borderBottomWidth: 4, borderBottomColor: color.gold },
+  coverBand: { backgroundColor: color.tint, paddingTop: 54, paddingBottom: 40, paddingHorizontal: 60, borderBottomWidth: 4, borderBottomColor: color.gold },
   coverLogoRow: { flexDirection: "row", alignItems: "center" },
   coverLogo: { width: 46, height: 51 },
   coverBrand: { marginLeft: 12, fontFamily: "Helvetica-Bold", fontSize: 16 },
   coverDescriptor: { marginLeft: 12, fontSize: 9.5, color: color.muted },
-  coverPill: { marginTop: 56, alignSelf: "flex-start", backgroundColor: color.goldPill, color: color.goldInk, fontFamily: "Helvetica-Bold", fontSize: 9, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 10, letterSpacing: 1 },
+  coverPill: { marginTop: 36, alignSelf: "flex-start", backgroundColor: color.goldPill, color: color.goldInk, fontFamily: "Helvetica-Bold", fontSize: 9, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 10, letterSpacing: 1 },
   coverTitle: { marginTop: 16, fontFamily: "Helvetica-Bold", fontSize: 36, lineHeight: 1.1, color: color.text },
-  coverBody: { paddingHorizontal: 60, paddingTop: 36 },
-  coverIntro: { fontSize: 12.5, lineHeight: 1.55, color: color.muted },
-  coverList: { marginTop: 24, flexDirection: "row", flexWrap: "wrap" },
+  coverBody: { paddingHorizontal: 60, paddingTop: 28 },
+  coverIntro: { fontSize: 11.5, lineHeight: 1.55, color: color.muted },
+  coverList: { marginTop: 18, flexDirection: "row", flexWrap: "wrap" },
   coverListItem: { width: "50%", fontSize: 10.5, marginBottom: 5 },
   coverNumber: { fontFamily: "Helvetica-Bold", color: color.goldInk },
   coverFooter: { position: "absolute", bottom: 40, left: 60, right: 60, fontSize: 9, color: color.muted },
-  draft: { marginTop: 18, borderWidth: 1, borderColor: color.goldInk, borderStyle: "dashed", color: color.goldInk, padding: 8, fontSize: 9, fontFamily: "Helvetica-Bold" },
+  coverPhoto: { marginTop: 16, height: 170, padding: 8, backgroundColor: color.surface, borderWidth: 1, borderColor: color.border, borderRadius: 10 },
+  coverPhotoImage: { flexGrow: 1, objectFit: "contain" },
+  coverPhotoCredit: { marginTop: 4, fontSize: 7.5, color: color.muted, textAlign: "right" },
   sectionHeader: { flexDirection: "row", alignItems: "center", marginBottom: 14 },
   sectionNumber: { width: 30, height: 30, borderRadius: 8, backgroundColor: color.primary, color: "#FFFFFF", fontFamily: "Helvetica-Bold", fontSize: 13, textAlign: "center", paddingTop: 7 },
   sectionName: { marginLeft: 12, fontFamily: "Helvetica-Bold", fontSize: 24, color: color.text },
   rule: { height: 2, backgroundColor: color.gold, width: 48, marginBottom: 16 },
-  image: { width: "100%", height: 230, objectFit: "cover", borderRadius: 10, marginBottom: 18 },
-  imagePlaceholder: { width: "100%", height: 230, borderRadius: 10, marginBottom: 18, backgroundColor: color.goldPill, borderWidth: 1.5, borderStyle: "dashed", borderColor: color.goldInk, justifyContent: "center", alignItems: "center" },
-  imagePlaceholderTitle: { fontFamily: "Helvetica-Bold", fontSize: 18, color: color.goldInk },
-  imagePlaceholderText: { marginTop: 4, fontSize: 9, color: color.goldInk },
+  tiles: { flexDirection: "row", justifyContent: "space-between", marginBottom: 18 },
+  tile: { backgroundColor: color.surface, borderWidth: 1, borderColor: color.border, borderRadius: 10, padding: 10 },
+  tilePhoto: { flexGrow: 1, objectFit: "contain" },
+  tileLabel: { marginTop: 6, flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", fontSize: 8.5, lineHeight: 1.2 },
+  tileName: { fontFamily: "Helvetica-Bold", color: color.text },
+  tileKind: { color: color.muted, fontSize: 7.5, lineHeight: 1.2 },
+  cardName: { fontFamily: "Helvetica-Bold", color: color.text, lineHeight: 1.2 },
+  property: { flexDirection: "row", alignItems: "flex-start", marginTop: 6 },
+  propertyLabel: { fontFamily: "Helvetica-Bold", fontSize: 7.5, color: color.primaryHover, textTransform: "uppercase", letterSpacing: 0.6 },
+  propertyValue: { fontSize: 9, color: color.text, lineHeight: 1.3 },
   field: { marginBottom: 12, padding: 12, backgroundColor: color.surface, borderLeftWidth: 3, borderLeftColor: color.primary, borderRadius: 4 },
   fieldLabel: { fontFamily: "Helvetica-Bold", fontSize: 9, color: color.primaryHover, textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 3 },
   h2: { fontFamily: "Helvetica-Bold", fontSize: 20, lineHeight: 1.2, marginBottom: 8 },
@@ -50,12 +69,14 @@ const s = StyleSheet.create({
   table: { borderWidth: 1, borderColor: color.border, borderRadius: 6 },
   tr: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: color.border },
   th: { backgroundColor: color.primary, color: "#FFFFFF", fontFamily: "Helvetica-Bold", fontSize: 8, padding: 5 },
-  td: { fontSize: 7.8, padding: 5, lineHeight: 1.3 },
+  td: { fontSize: 7.8, paddingVertical: 4, paddingHorizontal: 5, lineHeight: 1.3 },
   firstCol: { fontFamily: "Helvetica-Bold" },
-  cta: { marginTop: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: color.tint, borderRadius: 10, padding: 16 },
+  cta: { marginTop: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: color.tint, borderRadius: 10, padding: 16 },
   ctaText: { width: "68%", fontSize: 10, lineHeight: 1.45 },
   button: { backgroundColor: color.primary, color: "#FFFFFF", fontFamily: "Helvetica-Bold", fontSize: 12, paddingVertical: 10, paddingHorizontal: 22, borderRadius: 8, textDecoration: "none" },
-  creditsItem: { marginBottom: 6, fontSize: 9.5 },
+  credit: { marginBottom: 12 },
+  creditTitle: { fontFamily: "Helvetica-Bold", fontSize: 10, marginBottom: 2 },
+  creditLine: { fontFamily: CREDIT_FONT, fontSize: 7.5, color: color.text, lineHeight: 1.35 },
   footer: { position: "absolute", left: 54, right: 54, flexDirection: "row", justifyContent: "space-between", fontSize: 8, color: color.muted, borderTopWidth: 1, borderTopColor: color.border, paddingTop: 6 },
 });
 
@@ -68,9 +89,11 @@ export type GuideTemplateProps = {
   brandName: string;
   descriptor: string;
   logo: GuideImage;
-  images: Record<string, GuideImage | undefined>;
-  credits: CreditBlock[] | undefined;
-  draft: string | undefined;
+  /** Photo data by file name (`pla.jpg`). */
+  photos: Record<string, GuideImage>;
+  coverPhoto: { file: string; credit: string };
+  credits: { file: string; title: string; lines: string[] }[];
+  creditsNote: string;
 };
 
 // Absolute `bottom` drops the footer in this react-pdf version, so anchor from the top of the page.
@@ -85,9 +108,83 @@ function Footer({ brandName, landscape = false }: { brandName: string; landscape
   );
 }
 
+function Spool({ card, size }: { card: CardTile; size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 100 100">
+      <Circle cx="50" cy="50" r="48" fill={card.swatch} stroke={card.ring} strokeWidth={3} />
+      <Circle cx="50" cy="50" r="34" fill="none" stroke="#FFFFFF" strokeOpacity={0.35} strokeWidth={2} />
+      <Circle cx="50" cy="50" r="22" fill="none" stroke="#FFFFFF" strokeOpacity={0.35} strokeWidth={2} />
+      <Circle cx="50" cy="50" r="12" fill="#FFFFFF" stroke={card.ring} strokeWidth={3} />
+    </Svg>
+  );
+}
+
+function PropertyIcon({ d }: { d: string }) {
+  return (
+    <Svg width={12} height={12} viewBox="0 0 24 24" style={{ marginRight: 6, marginTop: 1 }}>
+      <Path d={d} fill="none" stroke={color.primary} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+function Tile({
+  tile,
+  guide,
+  photos,
+  width,
+  height,
+  wide,
+}: {
+  tile: MaterialTile;
+  guide: FilamentGuide;
+  photos: Record<string, GuideImage>;
+  width: string;
+  height: number;
+  wide: boolean;
+}) {
+  if (tile.kind === "photo") {
+    return (
+      <View style={[s.tile, { width, height }]}>
+        <Image src={photos[tile.file]} style={s.tilePhoto} />
+        <View style={s.tileLabel}>
+          <Text style={s.tileName}>{tile.name}</Text>
+          <Text style={s.tileKind}>Photo</Text>
+        </View>
+      </View>
+    );
+  }
+  const properties = cardProperties(tile, guide.comparison).map((property) => (
+    <View key={property.key} style={s.property}>
+      <PropertyIcon d={PROPERTY_ICONS[property.key]} />
+      <View style={{ flexShrink: 1 }}>
+        <Text style={s.propertyLabel}>{property.label}</Text>
+        <Text style={s.propertyValue}>{property.value}</Text>
+      </View>
+    </View>
+  ));
+  return wide ? (
+    <View style={[s.tile, { width, height, flexDirection: "row", alignItems: "center", paddingHorizontal: 28 }]}>
+      <Spool card={tile} size={150} />
+      <View style={{ marginLeft: 32, flexShrink: 1 }}>
+        <Text style={[s.cardName, { fontSize: 22 }]}>{tile.name}</Text>
+        <Text style={[s.tileKind, { marginTop: 2 }]}>Material card</Text>
+        {properties}
+      </View>
+    </View>
+  ) : (
+    <View style={[s.tile, { width, height }]}>
+      <View style={{ alignItems: "center", marginTop: 4 }}>
+        <Spool card={tile} size={56} />
+      </View>
+      <Text style={[s.cardName, { fontSize: 11, marginTop: 6 }]}>{tile.name}</Text>
+      {properties}
+    </View>
+  );
+}
+
 /** The whole guide: cover, one page per filament, comparison table with quote CTA, image credits. */
 export function FilamentGuideDocument(props: GuideTemplateProps) {
-  const { guide, quoteUrl, siteUrl, brandName, descriptor, logo, images, credits, draft } = props;
+  const { guide, quoteUrl, siteUrl, brandName, descriptor, logo, photos, coverPhoto, credits, creditsNote } = props;
   const columnWidths = guide.comparison.header.map((_, index) =>
     index === 0 ? "11%" : index === guide.comparison.header.length - 1 ? "19%" : `${70 / (guide.comparison.header.length - 2)}%`,
   );
@@ -126,13 +223,18 @@ export function FilamentGuideDocument(props: GuideTemplateProps) {
               </Text>
             ))}
           </View>
-          {draft ? <Text style={s.draft}>{draft}</Text> : null}
+          <View style={s.coverPhoto}>
+            <Image src={photos[coverPhoto.file]} style={s.coverPhotoImage} />
+          </View>
+          <Text style={s.coverPhotoCredit}>{coverPhoto.credit}</Text>
         </View>
         <Text style={s.coverFooter}>{siteUrl.replace(/^https:\/\//, "")}</Text>
       </Page>
 
       {guide.sections.map((section) => {
-        const image = images[section.slug];
+        const tiles = SECTION_TILES[section.slug];
+        if (!tiles) throw new Error(`No visuals mapped for section ${section.slug}`);
+        const wide = tiles.length === 1;
         return (
           <Page key={section.slug} size="LETTER" style={s.page}>
             <View style={s.sectionHeader}>
@@ -140,16 +242,19 @@ export function FilamentGuideDocument(props: GuideTemplateProps) {
               <Text style={s.sectionName}>{section.name}</Text>
             </View>
             <View style={s.rule} />
-            {image ? (
-              <Image src={image} style={s.image} />
-            ) : (
-              <View style={s.imagePlaceholder}>
-                <Text style={s.imagePlaceholderTitle}>IMAGE PLACEHOLDER</Text>
-                <Text style={s.imagePlaceholderText}>
-                  {section.name} photo pending (content/filament-guide/images/{section.slug}.jpg)
-                </Text>
-              </View>
-            )}
+            <View style={s.tiles}>
+              {tiles.map((tile) => (
+                <Tile
+                  key={tile.key}
+                  tile={tile}
+                  guide={guide}
+                  photos={photos}
+                  width={wide ? "100%" : "32%"}
+                  height={wide ? 230 : 200}
+                  wide={wide}
+                />
+              ))}
+            </View>
             {section.fields.map((field) => (
               <View key={field.label} style={s.field} wrap={false}>
                 <Text style={s.fieldLabel}>{field.label}</Text>
@@ -198,27 +303,19 @@ export function FilamentGuideDocument(props: GuideTemplateProps) {
       <Page size="LETTER" style={s.page}>
         <Text style={s.h2}>Image credits</Text>
         <View style={s.rule} />
-        {credits ? (
-          credits.map((block, index) => (
-            <Text
-              key={index}
-              style={
-                block.kind === "heading"
-                  ? { fontFamily: "Helvetica-Bold", fontSize: 11.5, marginTop: 8, marginBottom: 4 }
-                  : s.creditsItem
-              }
-            >
-              {block.kind === "item" ? `\u2022  ${block.text}` : block.text}
+        <Text style={s.note}>{creditsNote}</Text>
+        {credits.map((credit) => (
+          <View key={credit.file} style={s.credit} wrap={false}>
+            <Text style={s.creditTitle}>
+              {credit.title} ({credit.file})
             </Text>
-          ))
-        ) : (
-          <View style={s.imagePlaceholder}>
-            <Text style={s.imagePlaceholderTitle}>CREDITS PLACEHOLDER</Text>
-            <Text style={s.imagePlaceholderText}>
-              Image sources pending (content/filament-guide/images/SOURCES.md)
-            </Text>
+            {credit.lines.map((line) => (
+              <Text key={line} style={s.creditLine}>
+                {line}
+              </Text>
+            ))}
           </View>
-        )}
+        ))}
         <Footer brandName={brandName} />
       </Page>
     </Document>

@@ -1,45 +1,38 @@
 {
-  "placeholder": true,
-  "alt": "Placeholder for the new hero render",
+  "alt": "Corporate gift order on a bright white studio background, with cobalt and white engraved tumblers, stacked slate coasters, leatherette notebooks, cobalt 3D-printed desk pieces, and open white gift boxes.",
+  "disclosure": "AI-generated concept render, not a photo of a real St. Louis Creations order.",
   "desktop": {
-    "width": 1600,
-    "height": 1200,
+    "width": 2560,
+    "height": 1440,
     "avif": [
-      {
-        "src": "/images/hero/hero-desktop-640.avif",
-        "width": 640
-      },
-      {
-        "src": "/images/hero/hero-desktop-960.avif",
-        "width": 960
-      },
       {
         "src": "/images/hero/hero-desktop-1280.avif",
         "width": 1280
       },
       {
-        "src": "/images/hero/hero-desktop-1600.avif",
-        "width": 1600
+        "src": "/images/hero/hero-desktop-1920.avif",
+        "width": 1920
+      },
+      {
+        "src": "/images/hero/hero-desktop-2560.avif",
+        "width": 2560
       }
     ],
     "webp": [
-      {
-        "src": "/images/hero/hero-desktop-640.webp",
-        "width": 640
-      },
-      {
-        "src": "/images/hero/hero-desktop-960.webp",
-        "width": 960
-      },
       {
         "src": "/images/hero/hero-desktop-1280.webp",
         "width": 1280
       },
       {
-        "src": "/images/hero/hero-desktop-1600.webp",
-        "width": 1600
+        "src": "/images/hero/hero-desktop-1920.webp",
+        "width": 1920
+      },
+      {
+        "src": "/images/hero/hero-desktop-2560.webp",
+        "width": 2560
       }
-    ]
+    ],
+    "objectPosition": "72% center"
   },
   "mobile": {
     "width": 1080,
@@ -71,6 +64,7 @@
         "src": "/images/hero/hero-mobile-1080.webp",
         "width": 1080
       }
-    ]
+    ],
+    "objectPosition": "center"
   }
 }

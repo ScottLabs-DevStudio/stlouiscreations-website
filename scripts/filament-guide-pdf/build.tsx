@@ -1,34 +1,35 @@
 // Regenerates the gated Filament Guide PDF: `npm run guide:pdf`.
 //
-// Inputs (drop-in, no code changes):
+// Inputs:
 //   content/filament-guide/copy/filament-guide.md  approved guide copy
-//   content/filament-guide/images/<slug>.(jpg|png|webp|avif)  one photo per filament
-//   content/filament-guide/images/SOURCES.md       credits; must name every image file
+//   content/filament-guide/images/*.jpg            licensed photos (see lib/filament-guide/material-visuals.ts)
+//   content/filament-guide/images/SOURCES.md       credits; every photo used must have a row
 // Output: private/filament-guide/st-louis-creations-filament-guide.pdf
+//
+// Photos are only resized and re-encoded (never cropped, filtered, or upscaled)
+// because most are CC BY-SA.
 import React from "react";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { mkdirSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { renderToFile } from "@react-pdf/renderer";
 import sharp from "sharp";
 import { siteConfig } from "@/lib/constants";
-import {
-  GUIDE_QUOTE_URL,
-  guideImageDir,
-  guideSourcesPath,
-  imageForSection,
-  listGuideImages,
-  loadFilamentGuide,
-  parseCredits,
-  uncreditedImages,
-} from "@/lib/filament-guide/guide-content";
+import { GUIDE_QUOTE_URL, loadFilamentGuide } from "@/lib/filament-guide/guide-content";
+import { pdfCredits } from "@/lib/filament-guide/credits";
+import { CREDITS_NOTE, imageSourcesPath, loadImageSources } from "@/lib/filament-guide/image-sources";
+import { PDF_COVER_PHOTO, PDF_IMAGE_FILES } from "@/lib/filament-guide/material-visuals";
 import { GUIDE_PDF_PATH } from "@/lib/filament-guide/paths";
 import { FilamentGuideDocument, type GuideImage } from "./template";
 
 const root = process.cwd();
 const FORBIDDEN = /\$\s?\d|\bpric(e|es|ing)\b|minimum order|\bMOQ\b|hubspot|\bMOPA\b|gateway arch|digital fabrication/i;
 
-async function jpeg(path: string, width: number): Promise<GuideImage> {
-  const data = await sharp(path).rotate().resize({ width, withoutEnlargement: true }).flatten({ background: "#FFFFFF" }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+async function jpeg(path: string): Promise<GuideImage> {
+  const data = await sharp(path)
+    .rotate()
+    .resize({ width: 1400, height: 1400, fit: "inside", withoutEnlargement: true })
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toBuffer();
   return { data, format: "jpg" };
 }
 
@@ -39,30 +40,14 @@ async function main() {
     throw new Error(`Guide copy contains a forbidden term: ${FORBIDDEN.exec(guideText)?.[0]}`);
   }
 
-  const files = listGuideImages();
-  const sources = existsSync(guideSourcesPath) ? readFileSync(guideSourcesPath, "utf8") : undefined;
-  if (files.length) {
-    const missing = uncreditedImages(files, sources);
-    if (missing.length) {
-      throw new Error(`Every image needs a SOURCES.md entry. Missing: ${missing.join(", ")}`);
-    }
+  const sources = loadImageSources();
+  const credits = pdfCredits(sources);
+  const photos: Record<string, GuideImage> = {};
+  for (const file of PDF_IMAGE_FILES) {
+    photos[file] = await jpeg(resolve(dirname(imageSourcesPath), file));
   }
-
-  const images: Record<string, GuideImage | undefined> = {};
-  const unmatched: string[] = [];
-  for (const section of guide.sections) {
-    const file = imageForSection(section, files);
-    if (file) images[section.slug] = await jpeg(join(guideImageDir, file), 1400);
-    else unmatched.push(section.slug);
-  }
-
-  const placeholderParts = [
-    unmatched.length ? `${unmatched.length} of ${guide.sections.length} filament photos` : "",
-    sources ? "" : "image credits",
-  ].filter(Boolean);
-  const draft = placeholderParts.length
-    ? `DRAFT: ${placeholderParts.join(" and ")} are placeholders pending final assets.`
-    : undefined;
+  const cover = sources.get(PDF_COVER_PHOTO);
+  if (!cover) throw new Error(`SOURCES.md has no credit for ${PDF_COVER_PHOTO}`);
 
   const logo: GuideImage = {
     data: await sharp(resolve(root, "public/brand/masters/concept-2-sc-cube-mark.png"))
@@ -82,15 +67,15 @@ async function main() {
       brandName={siteConfig.name}
       descriptor={siteConfig.descriptor}
       logo={logo}
-      images={images}
-      credits={sources ? parseCredits(sources) : undefined}
-      draft={draft}
+      photos={photos}
+      coverPhoto={{ file: PDF_COVER_PHOTO, credit: `Cover photo: ${cover.attribution} Full credit on the last page.` }}
+      credits={credits}
+      creditsNote={CREDITS_NOTE}
     />,
     output,
   );
 
-  console.log(`Wrote ${GUIDE_PDF_PATH}${draft ? ` (${draft})` : ""}`);
-  if (unmatched.length) console.log(`Placeholder photos for: ${unmatched.join(", ")}`);
+  console.log(`Wrote ${GUIDE_PDF_PATH} with ${PDF_IMAGE_FILES.length} credited photos`);
 }
 
 main().catch((error: unknown) => {

@@ -43,7 +43,7 @@ Provision and verify this path in the approved Microsoft 365 and Vercel admin ru
 - Lead notification: `LEAD_NOTIFY_ENABLED="true"` emails each lead to `LEAD_NOTIFY_TO` (default `contact@stlouiscreations.com`) through the same Microsoft Graph sender as quote delivery, so it also needs the four `MS_*` variables. The lead is never emailed.
 - Schema: `supabase/migrations/20261231000000_filament_guide_leads.sql` (RLS enabled, no anon or authenticated policies). Apply it to the Supabase project by hand; `npm run db:migrate` only targets the Neon `DATABASE_URL`.
 - The rate limit is stored in `filament_guide_rate_limit_events` as keyed hashes of client IPs. If that table is unreachable the route fails closed with 503.
-- Assets: see [content/filament-guide/README.md](content/filament-guide/README.md). `npm run hero:build` regenerates the hero renditions and `npm run guide:pdf` regenerates the PDF.
+- Assets: see [content/filament-guide/README.md](content/filament-guide/README.md). `npm run hero:build` regenerates the hero renditions, `npm run guide:photos` the landing-page photo renditions, and `npm run guide:pdf` the PDF.
 
 ## Telnyx inbound voicemail pilot
 

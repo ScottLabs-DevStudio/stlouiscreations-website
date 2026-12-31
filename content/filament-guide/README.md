@@ -1,19 +1,18 @@
 # Hero and Filament Guide assets
 
-Drop delivered files here, then rebuild. No code changes are needed.
-
 | Folder | Contents | Used by |
 | --- | --- | --- |
 | `copy/` | `hero.md`, `landing.md`, `filament-guide.md` (approved copy, kept byte-identical) | Home hero, `/filament-guide`, the PDF |
-| `hero/` | One file with `desktop` in its name and one with `mobile` in its name (any format sharp reads). Optional `alt.txt` with the alt text. | `npm run hero:build` |
-| `images/` | One photo per filament named for its slug (`pla.jpg`) or number (`01.jpg`, `01-anything.jpg`), plus `SOURCES.md` naming every image file with its credit | `npm run guide:pdf` |
-
-Filament slugs: `pla`, `petg`, `tpu`, `abs`, `asa`, `nylon-pa`, `pc`, `pla-plus-tough-pla`, `petg-cf-and-pa-cf-carbon-fiber`, `pva-and-hips-support-materials`.
+| `hero/` | `option-a-desktop.webp` (2560x1440), `option-a-mobile.webp` (1080x1350), `HERO-SPEC.md`, and `hero.json` (file names, alt text, AI-render disclosure, and object positions taken from the spec) | `npm run hero:build` |
+| `images/` | Licensed photos (`pla`, `silk-pla`, `petg`, `abs`, `hero-1`, `hero-2`) and `SOURCES.md` with one table row per file | `npm run guide:photos`, `npm run guide:pdf`, `/filament-guide` |
 
 Steps:
 
-1. `FILAMENT_ASSETS_DIR=/path/to/delivery npm run assets:sync` (or copy files in by hand).
-2. `npm run hero:build` writes `public/images/hero/*` (AVIF and WebP; desktop at the source aspect ratio, mobile cropped to 1080x1350) and `lib/hero/hero-art.json`.
-3. `npm run guide:pdf` writes `private/filament-guide/st-louis-creations-filament-guide.pdf`. It fails if an image has no `SOURCES.md` entry or the guide copy mentions pricing or minimums.
+1. `FILAMENT_ASSETS_DIR=/path/to/delivery npm run assets:sync` copies the copy and spec files byte for byte and re-encodes photos as JPEG at the same framing (long edge capped at 2400 px, never upscaled).
+2. `npm run hero:build` writes `public/images/hero/*` (AVIF and WebP at the delivered framing) and `lib/hero/hero-art.json`.
+3. `npm run guide:photos` writes `public/images/filament-guide/*` (AVIF and WebP, never wider than the source) and `lib/filament-guide/photo-manifest.json`.
+4. `npm run guide:pdf` writes `private/filament-guide/st-louis-creations-filament-guide.pdf`.
 
-Until assets arrive, both scripts output clearly marked placeholders: a striped "PLACEHOLDER" hero, "IMAGE PLACEHOLDER" boxes in the PDF, a "CREDITS PLACEHOLDER" page, and a DRAFT notice on the cover.
+Photo rules: most photos are CC BY-SA, so they are never cropped, filtered, overlaid, or upscaled. They are shown whole with `object-fit: contain` on a `#F8FAFC` panel. Materials without a licensed photo get a material card drawn in code (palette swatch, name, and property icons whose values come from the guide's comparison table). Which tile goes where lives in `lib/filament-guide/material-visuals.ts`.
+
+Credits: the PDF's last page and the `#image-credits` section of `/filament-guide` print the `SOURCES.md` attribution text, source page URL, and license URL for exactly the photos each one shows (`tests/filament-guide-credits.test.tsx` checks this). `hero-1.jpg` also notes its MPO-to-JPEG conversion. The PDF prints the Hebrew title of the Silk PLA photo with the bundled Noto Sans Hebrew font (`scripts/filament-guide-pdf/fonts/`, SIL OFL 1.1).

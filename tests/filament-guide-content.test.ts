@@ -3,13 +3,16 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import { loadHeroCopy, loadLandingCopy, parseHeroCopy } from "@/lib/filament-guide/copy";
+import { GUIDE_QUOTE_URL, loadFilamentGuide } from "@/lib/filament-guide/guide-content";
+import { creditLines, creditsFor, loadImageSources, parseImageSources } from "@/lib/filament-guide/image-sources";
 import {
-  GUIDE_QUOTE_URL,
-  imageForSection,
-  loadFilamentGuide,
-  parseCredits,
-  uncreditedImages,
-} from "@/lib/filament-guide/guide-content";
+  cardProperties,
+  MATERIAL_TILES,
+  SECTION_TILES,
+  type CardTile,
+} from "@/lib/filament-guide/material-visuals";
+import photoManifest from "@/lib/filament-guide/photo-manifest.json";
+import sharp from "sharp";
 import { GUIDE_PDF_PATH } from "@/lib/filament-guide/paths";
 
 const root = process.cwd();
@@ -79,30 +82,72 @@ test("fixture: filament-guide.md parses to ten filaments, a full comparison tabl
   assert.equal(GUIDE_QUOTE_URL, "https://www.stlouiscreations.com/contact?utm_source=filament-guide");
 });
 
-test("section images match by exact slug or number, never by slug prefix", () => {
-  const [pla] = loadFilamentGuide().sections;
-  assert.equal(pla.slug, "pla");
-  assert.equal(imageForSection(pla, ["pla-plus-tough-pla.jpg", "pla.webp"]), "pla.webp");
-  assert.equal(imageForSection(pla, ["pla-plus-tough-pla.jpg"]), undefined);
-  assert.equal(imageForSection(pla, ["01-printed-bracket.jpg"]), "01-printed-bracket.jpg");
-});
+const SOURCES_FIXTURE = `# Sources
 
-test("every image needs a SOURCES.md credit", () => {
-  assert.deepEqual(uncreditedImages(["pla.jpg", "abs.jpg"], "- pla.jpg: Photo by A (CC BY 4.0)"), ["abs.jpg"]);
-  assert.deepEqual(uncreditedImages(["pla.jpg"], undefined), ["pla.jpg"]);
-  assert.deepEqual(uncreditedImages([], undefined), []);
-});
+| File | Subject | Source page URL | Direct image URL | License or terms URL | Required attribution text | Pixel size |
+| --- | --- | --- | --- | --- | --- | --- |
+| pla.jpg | PLA | https://commons.wikimedia.org/wiki/File:A.jpg | https://upload.wikimedia.org/a.jpg | https://creativecommons.org/licenses/by/2.0 | "A" by B, CC BY 2.0, via Wikimedia Commons | 10 x 10 |
+| hero-1.jpg | Hero | https://commons.wikimedia.org/wiki/File:H.jpg | https://upload.wikimedia.org/h.jpg | https://creativecommons.org/licenses/by-sa/2.0 | "H" by K, CC BY-SA 2.0, via Wikimedia Commons. SHARE-ALIKE. | 10 x 10 |
+`;
 
-test("credits parser keeps headings, list items, table rows, and URLs", () => {
-  const blocks = parseCredits(
-    "# Sources\n\nAll photos licensed.\n\n- pla.jpg: [Photo](https://example.com/p) by A\n\n| File | Credit |\n| --- | --- |\n| abs.jpg | **B**, CC0 |\n",
-  );
-  assert.deepEqual(blocks, [
-    { kind: "heading", text: "Sources" },
-    { kind: "paragraph", text: "All photos licensed." },
-    { kind: "item", text: "pla.jpg: Photo (https://example.com/p) by A" },
-    { kind: "item", text: "File: abs.jpg; Credit: B, CC0" },
+test("credit lines keep the SOURCES.md attribution, source, and license verbatim", () => {
+  const sources = parseImageSources(SOURCES_FIXTURE);
+  assert.deepEqual(creditLines(sources.get("pla.jpg")!), [
+    '"A" by B, CC BY 2.0, via Wikimedia Commons',
+    "Source: https://commons.wikimedia.org/wiki/File:A.jpg",
+    "License: https://creativecommons.org/licenses/by/2.0",
   ]);
+  const hero = creditLines(sources.get("hero-1.jpg")!);
+  assert.equal(hero.length, 4);
+  assert.match(hero[3], /^Changes: converted from a two-frame MPO file to a single-frame JPEG/);
+});
+
+test("a photo without a SOURCES.md row fails instead of shipping uncredited", () => {
+  const sources = parseImageSources(SOURCES_FIXTURE);
+  assert.throws(() => creditsFor(["pla.jpg", "abs.jpg"], sources), /no credit for abs\.jpg/);
+  assert.throws(() => parseImageSources("# Sources\n\nNo table."), /no file table/);
+});
+
+test("every guide section has visuals and every tile photo has a real credit", () => {
+  const guide = loadFilamentGuide();
+  assert.deepEqual(Object.keys(SECTION_TILES).sort(), guide.sections.map((section) => section.slug).sort());
+  const sources = loadImageSources();
+  for (const tile of MATERIAL_TILES) {
+    if (tile.kind === "photo") assert.ok(sources.has(tile.file), `${tile.file} is in SOURCES.md`);
+  }
+  assert.ok(sources.has("hero-1.jpg") && sources.has("hero-2.jpg"));
+});
+
+test("material cards cover the unphotographed materials with table values verbatim", () => {
+  const { comparison } = loadFilamentGuide();
+  const cards = MATERIAL_TILES.filter((tile): tile is CardTile => tile.kind === "card");
+  for (const name of ["Matte PLA", "TPU", "ASA", "Nylon (PA)", "PC", "PETG-CF and PA-CF", "PVA and HIPS"]) {
+    assert.ok(cards.some((card) => card.name === name), `${name} has a card`);
+  }
+  for (const card of cards) {
+    const properties = cardProperties(card, comparison);
+    assert.ok(properties.length >= 2 && properties.length <= 3, `${card.name} shows 2-3 properties`);
+    const row = comparison.rows.find((candidate) => candidate[0] === card.tableRow)!;
+    for (const property of properties) assert.ok(row.includes(property.value));
+  }
+  const tpu = cards.find((card) => card.key === "tpu")!;
+  assert.deepEqual(cardProperties(tpu, comparison)[0], { key: "flex", label: "Flexibility", value: "High" });
+});
+
+test("web photo renditions keep the source framing and never upscale", async () => {
+  const dir = resolve(root, "content/filament-guide/images");
+  for (const [file, entry] of Object.entries(photoManifest)) {
+    const source = await sharp(resolve(dir, file)).metadata();
+    assert.equal(entry.width, source.width, `${file} width`);
+    assert.equal(entry.height, source.height, `${file} height`);
+    for (const rendition of [...entry.avif, ...entry.webp]) {
+      assert.ok(rendition.width <= entry.width, `${rendition.src} is not upscaled`);
+      const out = await sharp(resolve(root, "public", rendition.src.slice(1))).metadata();
+      assert.equal(out.width, rendition.width);
+      assert.ok(Math.abs(out.height! / out.width! - entry.height / entry.width) < 0.01, `${rendition.src} is uncropped`);
+    }
+  }
+  assert.ok(!("hero-1.jpg" in photoManifest), "hero-1 is the PDF cover only");
 });
 
 test("the generated guide PDF is committed outside public/ with the quote link and no pricing", () => {
