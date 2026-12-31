@@ -1,0 +1,76 @@
+{
+  "placeholder": true,
+  "alt": "Placeholder for the new hero render",
+  "desktop": {
+    "width": 1600,
+    "height": 1200,
+    "avif": [
+      {
+        "src": "/images/hero/hero-desktop-640.avif",
+        "width": 640
+      },
+      {
+        "src": "/images/hero/hero-desktop-960.avif",
+        "width": 960
+      },
+      {
+        "src": "/images/hero/hero-desktop-1280.avif",
+        "width": 1280
+      },
+      {
+        "src": "/images/hero/hero-desktop-1600.avif",
+        "width": 1600
+      }
+    ],
+    "webp": [
+      {
+        "src": "/images/hero/hero-desktop-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/images/hero/hero-desktop-960.webp",
+        "width": 960
+      },
+      {
+        "src": "/images/hero/hero-desktop-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/images/hero/hero-desktop-1600.webp",
+        "width": 1600
+      }
+    ]
+  },
+  "mobile": {
+    "width": 1080,
+    "height": 1350,
+    "avif": [
+      {
+        "src": "/images/hero/hero-mobile-540.avif",
+        "width": 540
+      },
+      {
+        "src": "/images/hero/hero-mobile-810.avif",
+        "width": 810
+      },
+      {
+        "src": "/images/hero/hero-mobile-1080.avif",
+        "width": 1080
+      }
+    ],
+    "webp": [
+      {
+        "src": "/images/hero/hero-mobile-540.webp",
+        "width": 540
+      },
+      {
+        "src": "/images/hero/hero-mobile-810.webp",
+        "width": 810
+      },
+      {
+        "src": "/images/hero/hero-mobile-1080.webp",
+        "width": 1080
+      }
+    ]
+  }
+}

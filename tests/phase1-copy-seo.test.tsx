@@ -146,7 +146,7 @@ test("Open Graph and Twitter titles equal the full branded title", () => {
 test("Phase 1 pages render the approved H1s", () => {
   const rendered = renderedPages;
   const expected: Record<string, string> = {
-    "/": "Laser Engraving for Corporate Gifts and Fundraisers in St. Louis",
+    "/": "Corporate gifts, fundraiser products, and bulk runs",
     "/services": "Laser Engraving Services in St. Louis for Corporate Gifts and Bulk Orders",
     "/about": "A Veteran-Owned Studio for Corporate Gifts and Fundraisers in St. Louis",
     "/materials": "Materials for Corporate Gifts, Fundraisers, and Bulk Orders",

@@ -7,7 +7,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
 import HomePage, { metadata as homeMetadata } from "@/app/page";
 import { scCubeAssets } from "@/components/brand/BrandVisuals";
-import { heroShowcaseImage } from "@/components/home/HeroSection";
+import { heroArtManifest } from "@/components/home/HeroArt";
+import { heroCopy } from "@/components/home/HeroSection";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import { CartProvider } from "@/lib/cart-context";
@@ -133,19 +134,46 @@ test("JSON-LD logo and Open Graph image point at the new brand files", async () 
   assert.deepEqual(await size(publicFile(ogImage.url)), { width: ogImage.width, height: ogImage.height, format: "png" });
 });
 
-test("hero shows the daylight studio showcase as a prioritized, sized image", async () => {
-  assert.deepEqual(await size(publicFile(heroShowcaseImage.src)), {
-    width: heroShowcaseImage.width,
-    height: heroShowcaseImage.height,
-    format: "webp",
-  });
-  const img = heroHtml.match(/<img[^>]*hero-studio-daylight[^>]*>/)?.[0];
-  assert.ok(img, "hero renders the showcase image");
-  assert.match(img, /width="1152"/);
-  assert.match(img, /height="864"/);
+test("hero art renditions exist at their declared formats and aspect ratios", async () => {
+  for (const crop of ["desktop", "mobile"] as const) {
+    const { width, height, avif, webp } = heroArtManifest[crop];
+    for (const [format, variants] of [["heif", avif], ["webp", webp]] as const) {
+      assert.ok(variants.length >= 2, `${crop} ${format} has responsive widths`);
+      for (const variant of variants) {
+        const meta = await size(publicFile(variant.src));
+        assert.equal(meta.format, format, variant.src);
+        assert.equal(meta.width, variant.width, variant.src);
+        assert.equal(meta.height, Math.round((variant.width * height) / width), `${variant.src} keeps the ${crop} crop`);
+      }
+    }
+  }
+  assert.deepEqual([heroArtManifest.mobile.width, heroArtManifest.mobile.height], [1080, 1350]);
+});
+
+test("hero art is an art-directed, sized, high-priority picture with preloads", () => {
+  const picture = heroHtml.match(/<picture[\s\S]*?<\/picture>/)?.[0] ?? "";
+  const sources = picture.match(/<source[^>]*>/g) ?? [];
+  assert.equal(sources.length, 4);
+  const mobileSources = sources.filter((tag) => tag.includes('media="(max-width: 767px)"'));
+  assert.equal(mobileSources.length, 2, "mobile crop sources are media-gated");
+  for (const tag of mobileSources) {
+    assert.match(tag, /width="1080"/);
+    assert.match(tag, /height="1350"/);
+  }
+  assert.match(sources[0], /type="image\/avif"/, "AVIF is offered before WebP");
+
+  const img = picture.match(/<img[^>]*>/)?.[0] ?? "";
+  assert.match(img, new RegExp(`width="${heroArtManifest.desktop.width}"`));
+  assert.match(img, new RegExp(`height="${heroArtManifest.desktop.height}"`));
   assert.match(img, /fetchPriority="high"|fetchpriority="high"/);
   assert.doesNotMatch(img, /loading="lazy"/);
-  assert.match(img, /alt="Engraved tumblers/);
+  assert.match(img, /alt="[^"]+"/);
+
+  const preloads = heroHtml.match(/<link[^>]*rel="preload"[^>]*>/g) ?? [];
+  assert.equal(preloads.length, 2);
+  for (const link of preloads) assert.match(link, /as="image"/);
+  assert.ok(preloads.some((link) => link.includes("hero-mobile-")), "mobile crop is preloaded");
+  assert.ok(preloads.some((link) => link.includes("hero-desktop-")), "desktop crop is preloaded");
 });
 
 test("header and hero use the approved Phase 1 CTA wording and targets", () => {
@@ -156,15 +184,11 @@ test("header and hero use the approved Phase 1 CTA wording and targets", () => {
   assert.deepEqual(linkTo(heroHtml, "Browse Bulk Catalog"), []);
 });
 
-test("hero callouts and trust strip carry no numeric stats", () => {
-  const text = heroHtml.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, " ");
-  for (const label of [
-    "Proof Before Production",
-    "Corporate and Fundraiser Orders",
-    "Bulk Orders",
-    "St. Louis, MO",
-    "Serving the St. Louis Metro",
-  ]) {
+test("hero renders the approved hero.md copy and carries no numeric stats", () => {
+  const text = heroHtml.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  assert.equal(heroCopy.h1, "Corporate gifts, fundraiser products, and bulk runs");
+  assert.deepEqual(heroCopy.proofChips, ["Veteran-owned", "St. Louis Metro", "Proof approved before production"]);
+  for (const label of [heroCopy.h1, heroCopy.subhead, ...heroCopy.proofChips, "St. Louis, MO"]) {
     assert.ok(text.includes(label), `hero shows ${label}`);
   }
   const hasDigit = (s: string) => /\d/.test(s);
@@ -172,4 +196,5 @@ test("hero callouts and trust strip carry no numeric stats", () => {
   assert.ok(!hasDigit(text), "hero copy should not show numbers");
   const trust = heroHtml.match(/<ul[\s\S]*?<\/ul>/)?.[0] ?? "";
   assert.equal((trust.match(/<li/g) ?? []).length, 3);
+  for (const chip of heroCopy.proofChips) assert.ok(trust.includes(chip), `proof chip ${chip}`);
 });
