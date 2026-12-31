@@ -48,8 +48,7 @@ export function HeroArtPreload() {
   );
 }
 
-/**
- * Must render inside a `relative` hero /** Stands in for the other breakpoint's crop so a hidden <img> fetches nothing. */
+/** Stands in for the other breakpoint's crop so a hidden <img> fetches nothing. */
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 type Crop = (typeof heroArt)["desktop"] | (typeof heroArt)["mobile"];
